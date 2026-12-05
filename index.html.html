@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ស្ទូឌីយោវីដេអូខ្មែរ" />
+  <link id="appFaviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='55%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M24 20l22 12-22 12V20z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M24 20l22 12-22 12V20z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link id="appManifestLink" rel="manifest" href="" />
   <title>ស្ទូឌីយោកាត់តវីដេអូ & បញ្ចូលសំឡេងខ្មែរ (v2.6)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -77,8 +84,9 @@
   <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5">
       <div class="flex items-center gap-3">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-400 text-lg shadow-lg shadow-indigo-500/20">
-          🎬
+        <div id="headerBrandLogoBox" class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-400 text-lg shadow-lg shadow-indigo-500/20">
+          <img id="headerBrandLogoImg" alt="App Logo" class="hidden h-full w-full object-cover" />
+          <span id="headerBrandLogoEmoji">🎬</span>
         </div>
         <div>
           <div class="flex items-center gap-2">
@@ -579,6 +587,22 @@
         <span>បានប្រើប្រាស់សរុប៖ <strong id="masterApiUsageBadge" class="text-amber-300">0 ដង</strong></span>
       </div>
 
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/30 bg-indigo-950/20 px-3 py-2 text-[11px]">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-indigo-200">🖼️ ដូរ Logo Tab & Desktop App៖</span>
+          <label class="inline-flex items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/20 px-2.5 py-1 font-bold text-indigo-200 hover:bg-indigo-500/30 cursor-pointer">
+            <span>📁 ជ្រើសរូប Logo</span>
+            <input id="appCustomLogoInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="btnResetAppLogo" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 font-semibold text-slate-300 hover:bg-slate-700 cursor-pointer">
+            ↺ ដើម
+          </button>
+        </div>
+        <button id="btnInstallDesktopApp" type="button" class="rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-1 font-bold text-emerald-200 hover:bg-emerald-500/30 cursor-pointer">
+          💻 ដាក់លើ Desktop
+        </button>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
         <button id="btnCopyMasterShareCode" type="button" class="rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-2 font-bold text-sky-200 hover:bg-sky-500/25 cursor-pointer">
           📋 ចម្លងកូដចែករំលែក
@@ -678,10 +702,93 @@
     };
 
     const MASTER_API_STORAGE_KEY = 'khmer_video_studio_master_api_v1';
+    const APP_LOGO_STORAGE_KEY = 'khmer_video_studio_custom_logo_v1';
+    const DEFAULT_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='55%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M24 20l22 12-22 12V20z' fill='%23ffffff'/%3E%3C/svg%3E";
+    let deferredDesktopPrompt = null;
+    let currentManifestBlobUrl = null;
     const PUBLISHED_MASTER_API_CONFIG = {
   "enabled": true,
+  "keys": [],
   "pin": "1686666"
 };
+
+    function applyCustomAppLogo(logoSrc = '') {
+      const cleanSrc = String(logoSrc || '').trim();
+      const effectiveIcon = cleanSrc || DEFAULT_LOGO_SVG;
+
+      const favLink = document.getElementById('appFaviconLink');
+      const appleLink = document.getElementById('appleTouchIconLink');
+      const headerImg = document.getElementById('headerBrandLogoImg');
+      const headerEmoji = document.getElementById('headerBrandLogoEmoji');
+
+      if (favLink) {
+        favLink.type = cleanSrc ? 'image/*' : 'image/svg+xml';
+        favLink.href = effectiveIcon;
+      }
+      if (appleLink) {
+        appleLink.href = effectiveIcon;
+      }
+      if (headerImg && headerEmoji) {
+        if (cleanSrc) {
+          headerImg.src = cleanSrc;
+          headerImg.classList.remove('hidden');
+          headerEmoji.classList.add('hidden');
+        } else {
+          headerImg.removeAttribute('src');
+          headerImg.classList.add('hidden');
+          headerEmoji.classList.remove('hidden');
+        }
+      }
+
+      // Rebuild dynamic manifest so Desktop / Home Screen shortcut uses the selected logo
+      try {
+        const manifestLink = document.getElementById('appManifestLink');
+        if (manifestLink) {
+          const manifestObj = {
+            name: 'ស្ទូឌីយោកាត់តវីដេអូ & បញ្ចូលសំឡេងខ្មែរ',
+            short_name: 'ស្ទូឌីយោវីដេអូ',
+            start_url: window.location.href,
+            display: 'standalone',
+            background_color: '#060a14',
+            theme_color: '#090d16',
+            icons: [
+              {
+                src: effectiveIcon,
+                sizes: '192x192',
+                type: cleanSrc ? 'image/png' : 'image/svg+xml',
+                purpose: 'any maskable'
+              },
+              {
+                src: effectiveIcon,
+                sizes: '512x512',
+                type: cleanSrc ? 'image/png' : 'image/svg+xml',
+                purpose: 'any maskable'
+              }
+            ]
+          };
+          if (currentManifestBlobUrl) {
+            URL.revokeObjectURL(currentManifestBlobUrl);
+          }
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          currentManifestBlobUrl = URL.createObjectURL(manifestBlob);
+          manifestLink.href = currentManifestBlobUrl;
+        }
+      } catch (_) {}
+    }
+
+    function loadCustomAppLogo() {
+      try {
+        const saved = localStorage.getItem(APP_LOGO_STORAGE_KEY) || '';
+        applyCustomAppLogo(saved);
+      } catch (_) {
+        applyCustomAppLogo('');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredDesktopPrompt = e;
+    });
 
     function loadMasterApiConfig() {
       // Seed from published build configuration first so deployed sites keep PIN & keys
@@ -2970,6 +3077,43 @@
         showToast(ok ? 'បានចម្លងកូដ API មេរួចរាល់!' : 'មិនអាចចម្លងកូដបានទេ!', ok ? '📋' : '⚠️', ok ? 'success' : 'warn');
       });
 
+      document.getElementById('appCustomLogoInput')?.addEventListener('change', (e) => {
+        if (!state.masterApi.unlocked) return;
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          if (!dataUrl) return;
+          try {
+            localStorage.setItem(APP_LOGO_STORAGE_KEY, dataUrl);
+          } catch (_) {}
+          applyCustomAppLogo(dataUrl);
+          showToast('បានប្តូរ Logo លើ Tab & Desktop រួចរាល់!', '🖼️', 'success');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnResetAppLogo')?.addEventListener('click', () => {
+        if (!state.masterApi.unlocked) return;
+        try {
+          localStorage.removeItem(APP_LOGO_STORAGE_KEY);
+        } catch (_) {}
+        applyCustomAppLogo('');
+        showToast('បានត្រឡប់ទៅ Logo ដើមវិញ!', '↺', 'info');
+      });
+
+      document.getElementById('btnInstallDesktopApp')?.addEventListener('click', async () => {
+        if (deferredDesktopPrompt) {
+          deferredDesktopPrompt.prompt();
+          await deferredDesktopPrompt.userChoice.catch(() => {});
+          deferredDesktopPrompt = null;
+          return;
+        }
+        showToast('ចុច ⋮ (ឬ Share) លើ Browser រួចជ្រើស «Install / Add to Desktop»!', '💻', 'info');
+      });
+
       document.getElementById('btnCopyPublishBundleCode')?.addEventListener('click', () => {
         if (!state.masterApi.unlocked) return;
         const rawLines = String(document.getElementById('masterApiKeysTextarea')?.value || '');
@@ -3054,6 +3198,7 @@
     }
 
     window.addEventListener('load', () => {
+      loadCustomAppLogo();
       loadMasterApiConfig();
       refreshMasterApiUi();
       initEvents();
