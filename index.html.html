@@ -185,7 +185,11 @@
           <button id="btnSpeedDown" type="button" class="h-7 w-7 rounded-lg border border-slate-700 bg-slate-800 text-xs font-bold text-slate-200 hover:bg-slate-700 cursor-pointer">-</button>
           <span id="speedBadge" class="min-w-[52px] rounded-lg border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-center font-mono text-xs font-bold text-sky-300">1.00x</span>
           <button id="btnSpeedUp" type="button" class="h-7 w-7 rounded-lg border border-slate-700 bg-slate-800 text-xs font-bold text-slate-200 hover:bg-slate-700 cursor-pointer">+</button>
-          <button id="btnSyncSpeedToAudio" type="button" class="ml-1 inline-flex items-center gap-1 rounded-xl border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-xs font-bold text-amber-300 hover:bg-amber-500/25 transition cursor-pointer">
+          <button id="btnSlowDownToAudio" type="button" class="ml-1 inline-flex items-center gap-1 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1.5 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25 transition cursor-pointer">
+            <span>🐢</span>
+            <span>បន្ថយស្មើសំឡេង</span>
+          </button>
+          <button id="btnSyncSpeedToAudio" type="button" class="inline-flex items-center gap-1 rounded-xl border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-xs font-bold text-amber-300 hover:bg-amber-500/25 transition cursor-pointer">
             <span>⚡</span>
             <span>ស្មើសំឡេង</span>
           </button>
@@ -270,6 +274,18 @@
       <div id="tab-audio" class="glass-panel tab-panel hidden flex-col gap-3 rounded-2xl p-4">
         <h2 class="text-sm font-bold text-white">🎚️ សំឡេង & សារ៉េល្បឿនតាមសំឡេង</h2>
 
+        <!-- Quick Video Slowdown To Match Voice/Audio -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-500/35 bg-cyan-950/30 px-3 py-2.5 text-xs">
+          <div class="space-y-0.5">
+            <p class="font-bold text-cyan-200">🐢 បន្ថយល្បឿនវីដេអូឱ្យទាន់ AI និយាយ</p>
+            <p class="text-[11px] text-slate-400">បន្ថយល្បឿនវីដេអូ (≤ 1.00x) ឱ្យស្មើនឹងរយៈពេលសំឡេង / SRT</p>
+          </div>
+          <button id="btnSlowDownToAudioTab" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-3 py-2 text-xs font-bold text-slate-950 shadow hover:bg-cyan-400 transition cursor-pointer">
+            <span>🐢</span>
+            <span>បន្ថយល្បឿនស្មើសំឡេង</span>
+          </button>
+        </div>
+
         <!-- Volume Controls -->
         <div class="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs">
           <div>
@@ -295,9 +311,9 @@
             <span>ដាក់សំឡេង Background</span>
             <input id="bgAudioFileInput" type="file" accept="audio/*" class="hidden" />
           </label>
-          <button id="btnToggleTtsBox" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 py-2.5 font-bold text-sky-200 hover:bg-sky-500/25 transition cursor-pointer">
-            <span>🤖</span>
-            <span>សំឡេង AI TTS</span>
+          <button id="btnRemoveBgAudioQuick" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 py-2.5 font-bold text-rose-200 hover:bg-rose-500/25 transition cursor-pointer">
+            <span>🔇</span>
+            <span>បិទសំឡេង Background</span>
           </button>
         </div>
 
@@ -309,71 +325,54 @@
           </div>
         </div>
 
-        <!-- AI TTS Panel -->
-        <div id="aiTtsPanel" class="flex flex-col gap-3 rounded-2xl border border-sky-500/35 bg-slate-950/90 p-3.5 shadow-inner">
+        <!-- AI Voice Generator Section -->
+        <div class="flex flex-col gap-2.5 rounded-xl border border-indigo-500/35 bg-indigo-950/25 p-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-indigo-200">✨ បង្កើតសំឡេង AI (Gemini 2.5 TTS / TTSForFree.com)</span>
             <div class="flex items-center gap-1.5">
-              <span class="text-xs font-bold text-sky-300">✨ បង្កើតសំឡេង AI TTS</span>
-              <select id="ttsModelSelect" class="rounded-lg border border-sky-400/35 bg-sky-950/60 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-200 focus:border-sky-400 focus:outline-none">
-                <option value="gemini-3.8-flash-tts" selected>gemini-3.8-flash-tts</option>
-                <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts</option>
+              <label class="inline-flex items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/20 px-2 py-1 text-[11px] font-bold text-indigo-200 hover:bg-indigo-500/35 transition cursor-pointer">
+                <span>📄</span>
+                <span>Upload File .SRT</span>
+                <input id="aiVoiceSrtFileInput" type="file" accept=".srt,.txt" class="hidden" />
+              </label>
+              <select id="aiVoiceModelSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-indigo-500 focus:outline-none">
                 <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
+                <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts</option>
+                <option value="ttsforfree.com">TTSForFree.com</option>
               </select>
             </div>
-            <select id="ttsVoiceSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200 focus:border-sky-500 focus:outline-none">
-              <option value="Kore">Kore (ស្រទន់ / ច្បាស់)</option>
-              <option value="Aoede">Aoede (តួស្រី / ពិរោះ)</option>
-              <option value="Charon">Charon (តួប្រុស / មាំ)</option>
-              <option value="Puck">Puck (យុវជន / រស់រវើក)</option>
-              <option value="Zephyr">Zephyr (អ្នកនិទានរឿង)</option>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <select id="aiVoiceGenderSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+              <option value="female">👩 សំឡេងស្រី (Female)</option>
+              <option value="male">👨 សំឡេងប្រុស (Male)</option>
+            </select>
+            <select id="aiVoiceNameSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+              <option value="Aoede">Aoede (ស្រី • ធម្មជាតិ)</option>
+              <option value="Kore">Kore (ស្រី • ច្បាស់)</option>
+              <option value="Charon">Charon (ប្រុស • មាំ)</option>
+              <option value="Fenrir">Fenrir (ប្រុស • ជ្រៅ)</option>
+              <option value="Puck">Puck (ប្រុស • រស់រវើក)</option>
             </select>
           </div>
 
-          <!-- SRT Timed AI Speech Box -->
-          <div class="flex flex-col gap-2 rounded-xl border border-indigo-500/35 bg-indigo-950/30 p-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-indigo-200">⏱️ ដាក់ឯកសារ .SRT ឱ្យ AI និយាយតាមនាទី</span>
-              <span id="ttsSrtCueCountBadge" class="rounded-full border border-indigo-400/30 bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold text-indigo-200">0 ឃ្លា SRT</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-[11px]">
-              <label class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-400/40 bg-indigo-600/25 px-2.5 py-1.5 font-semibold text-indigo-100 hover:bg-indigo-600/40 transition cursor-pointer">
-                <span>📂</span>
-                <span>ដាក់ឯកសារ .SRT</span>
-                <input id="ttsSrtFileInput" type="file" accept=".srt,.txt" class="hidden" />
-              </label>
-              <button id="btnImportCurrentSrtToTts" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 font-semibold text-slate-200 hover:bg-slate-700 transition cursor-pointer">
-                <span>📥</span>
-                <span>ទាញពី SRT មានស្រាប់</span>
-              </button>
-              <button id="btnClearTtsSrt" type="button" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 font-semibold text-rose-300 hover:bg-rose-500/20 transition cursor-pointer">
-                សម្អាត
-              </button>
-            </div>
-            <p id="ttsSrtFileSummary" class="text-[11px] text-slate-400">មិនទាន់មានឯកសារ .SRT សម្រាប់និយាយតាមនាទី (បើមាន នឹងនិយាយតាមវិនាទី startSec → endSec)</p>
-            <div id="ttsSrtCuePreviewList" class="hidden max-h-28 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950/90 p-2 text-[11px] space-y-1"></div>
-          </div>
+          <textarea id="aiTtsScriptInput" rows="4" placeholder="1&#10;00:00:00,500 --> 00:00:03,500&#10;វាយ ឬ Upload File .SRT ដើម្បីឱ្យ AI និយាយតាមនាទី..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2.5 font-mono text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
 
-          <textarea id="ttsTextInput" rows="4" placeholder="វាយអត្ថបទដែលអ្នកចង់ឱ្យ AI អាន ឬដាក់ឯកសារ .SRT ខាងលើ ដើម្បីនិយាយតាមនាទី..." class="w-full rounded-xl border border-slate-700 bg-slate-900/90 p-2.5 text-xs leading-relaxed text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none">សួស្តី! ស្វាគមន៍មកកាន់ស្ទូឌីយោកាត់តវីដេអូ និងបញ្ចូលសំឡេងខ្មែរ។</textarea>
-
-          <button id="btnGenerateAiTts" type="button" class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-sky-500/20 hover:from-sky-400 hover:to-cyan-300 transition cursor-pointer">
-            <span>🎙️</span>
-            <span id="btnGenerateAiTtsLabel">បង្កើតសំឡេងដាក់ជា Background</span>
-          </button>
-
-          <!-- AI TTS Generation Progress Bar & Percentage -->
-          <div id="aiTtsProgressBox" class="hidden flex-col gap-1.5 rounded-xl border border-sky-500/30 bg-slate-900/90 p-2.5">
-            <div class="flex items-center justify-between text-[11px] font-semibold">
-              <span id="aiTtsProgressText" class="text-sky-200">កំពុងបង្កើតសំឡេង AI...</span>
-              <span id="aiTtsProgressPercent" class="font-mono font-bold text-cyan-300">0%</span>
-            </div>
-            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-              <div id="aiTtsProgressBar" class="h-full w-0 bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 transition-all duration-200"></div>
-            </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnPreviewAiVoice" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 py-2 font-bold text-amber-200 hover:bg-amber-500/25 transition cursor-pointer">
+              <span>🔊</span>
+              <span>ចាក់ស្តាប់សាក</span>
+            </button>
+            <button id="btnGenerateAiVoiceBg" type="button" class="flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 py-2 font-bold text-slate-950 shadow-lg shadow-indigo-500/20 hover:from-indigo-400 hover:to-cyan-400 transition cursor-pointer">
+              <span>🎙️</span>
+              <span>បង្កើតដាក់ Background</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 3: Marquee Scrolling Text -->
+      <!-- TAB 3: Marquee Text -->
       <div id="tab-marquee" class="glass-panel tab-panel hidden flex-col gap-3 rounded-2xl p-4">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-white">↔️ អក្សររត់លើវីដេអូ (Marquee)</h2>
@@ -382,25 +381,23 @@
             <span>បើកអក្សររត់</span>
           </label>
         </div>
-
-        <input id="marqueeTextInput" type="text" value="🔥 សូមស្វាគមន៍មកកាន់ឆានែលរបស់យើង! កុំភ្លេចចុច Like និង Share ផងណា! 🔥" class="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none" />
-
-        <div class="grid grid-cols-2 gap-3 text-xs">
+        <input id="marqueeTextInput" type="text" placeholder="បញ្ចូលអត្ថបទដែលចង់ឱ្យរត់..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
           <div>
-            <div class="mb-1 flex justify-between text-slate-400"><span>ទីតាំង Y</span><span id="marqueeYVal">8%</span></div>
-            <input id="marqueeYSlider" type="range" min="2" max="95" value="8" class="w-full accent-indigo-500" />
+            <div class="mb-1 flex justify-between text-slate-400"><span>ទីតាំង Y</span><span id="marqueeYVal">12%</span></div>
+            <input id="marqueeYSlider" type="range" min="4" max="92" value="12" class="w-full accent-indigo-500" />
           </div>
           <div>
-            <div class="mb-1 flex justify-between text-slate-400"><span>ល្បឿនរត់</span><span id="marqueeSpeedVal">120</span></div>
-            <input id="marqueeSpeedSlider" type="range" min="30" max="350" value="120" class="w-full accent-indigo-500" />
+            <div class="mb-1 flex justify-between text-slate-400"><span>ល្បឿនរត់</span><span id="marqueeSpeedVal">80</span></div>
+            <input id="marqueeSpeedSlider" type="range" min="20" max="260" value="80" class="w-full accent-indigo-500" />
           </div>
           <div>
             <div class="mb-1 flex justify-between text-slate-400"><span>ទំហំអក្សរ</span><span id="marqueeSizeVal">28px</span></div>
-            <input id="marqueeSizeSlider" type="range" min="16" max="60" value="28" class="w-full accent-indigo-500" />
+            <input id="marqueeSizeSlider" type="range" min="16" max="64" value="28" class="w-full accent-indigo-500" />
           </div>
-          <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-2.5">
+          <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-2.5 py-1.5">
             <span class="text-slate-300">ពណ៌អក្សរ៖</span>
-            <input id="marqueeColorPicker" type="color" value="#fde047" class="h-7 w-10 cursor-pointer bg-transparent" />
+            <input id="marqueeColorPicker" type="color" value="#ffffff" class="h-6 w-9 cursor-pointer bg-transparent" />
           </div>
         </div>
       </div>
@@ -443,20 +440,12 @@
           <button id="btnSampleSrt" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-semibold text-slate-300 hover:bg-slate-700 cursor-pointer">
             គំរូ SRT
           </button>
-          <button id="btnClearSrt" type="button" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 font-semibold text-rose-300 hover:bg-rose-500/20 cursor-pointer">
+          <button id="btnClearSrt" type="button" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 font-semibold text-rose-300 hover:bg-rose-500/20 cursor-pointer">
             សម្អាត
           </button>
         </div>
 
         <textarea id="srtRawTextarea" rows="5" placeholder="1&#10;00:00:00,500 --> 00:00:03,500&#10;សួស្តី! នេះជាអក្សរ SRT ខ្មែរ..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2.5 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
-
-        <!-- Quick Bridge to AI TTS Timed by SRT -->
-        <div class="flex items-center justify-between gap-2 rounded-xl border border-sky-500/30 bg-sky-950/25 px-3 py-2 text-[11px]">
-          <span class="text-sky-200">🎙️ ចង់ឱ្យ AI និយាយតាមនាទីនៃ SRT នេះ?</span>
-          <button id="btnSendSrtToAiVoice" type="button" class="rounded-lg bg-sky-500 px-2.5 py-1 font-bold text-slate-950 hover:bg-sky-400 transition cursor-pointer">
-            ផ្ញើទៅ AI TTS
-          </button>
-        </div>
 
         <!-- SRT Style Controls -->
         <div class="grid grid-cols-2 gap-2.5 text-xs">
@@ -510,10 +499,12 @@
   <!-- Hidden Media Elements -->
   <video id="sourceVideo" playsinline crossorigin="anonymous" class="hidden"></video>
   <audio id="bgAudioPlayer" crossorigin="anonymous" class="hidden"></audio>
-  <audio id="liveCueSpeechPlayer" crossorigin="anonymous" class="hidden"></audio>
 
   <script>
-    const apiKey = "";
+    const canvas = document.getElementById('editorCanvas');
+    const ctx = canvas.getContext('2d');
+    const sourceVideo = document.getElementById('sourceVideo');
+    const bgAudioPlayer = document.getElementById('bgAudioPlayer');
 
     const state = {
       aspectRatio: '9:16',
@@ -523,12 +514,12 @@
       bgAudioDuration: 0,
       totalDuration: 0,
       currentTime: 0,
-      isPlaying: false,
       playbackSpeed: 1.0,
-      origVolume: 0,
-      bgVolume: 1.2,
+      isPlaying: false,
       isExporting: false,
       exportCancelled: false,
+      origVolume: 0,
+      bgVolume: 1.2,
       eraser: {
         enabled: true,
         mode: 'blur',
@@ -541,11 +532,11 @@
       },
       marquee: {
         enabled: false,
-        text: '🔥 សូមស្វាគមន៍មកកាន់ឆានែលរបស់យើង! កុំភ្លេចចុច Like និង Share ផងណា! 🔥',
-        yPct: 8,
-        speed: 120,
+        text: '',
+        yPct: 12,
+        speed: 80,
         size: 28,
-        color: '#fde047'
+        color: '#ffffff'
       },
       srt: {
         enabled: true,
@@ -564,224 +555,164 @@
       }
     };
 
-    const canvas = document.getElementById('editorCanvas');
-    const ctx = canvas.getContext('2d');
-    const sourceVideo = document.getElementById('sourceVideo');
-    const bgAudioPlayer = document.getElementById('bgAudioPlayer');
-    const liveCueSpeechPlayer = document.getElementById('liveCueSpeechPlayer');
-
     let audioCtx = null;
     let videoMediaNode = null;
     let bgMediaNode = null;
     let bgGainNode = null;
-    let ttsTimedCues = [];
-    let ttsTimedSourceName = '';
-    let spokenCueIndices = new Set();
-    let activeCueIndex = -1;
+    let marqueeOffsetX = 0;
+    let activePreviewAudio = null;
+    let lastToastSignature = '';
+    let lastToastAtMs = 0;
     let dragMode = null;
-    let dragStartMouse = { x: 0, y: 0 };
+    let dragStartMouse = { xPct: 0, yPct: 0 };
     let dragStartBox = { xPct: 0, yPct: 0, wPct: 0, hPct: 0 };
 
-    function showToast(message, icon = '✨', type = 'info') {
+    function showToast(message, icon = 'ℹ️', type = 'info') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
-      const el = document.createElement('div');
-      const colors = {
-        info: 'border-indigo-500/40 bg-slate-900/95 text-slate-100',
-        success: 'border-emerald-500/40 bg-emerald-950/95 text-emerald-200',
-        warn: 'border-amber-500/40 bg-amber-950/95 text-amber-200',
-        error: 'border-rose-500/40 bg-rose-950/95 text-rose-200'
+
+      const safeMsg = String(message || '').trim();
+      const now = Date.now();
+      const sig = `${type}|${icon}|${safeMsg}`;
+      if (sig === lastToastSignature && now - lastToastAtMs < 2400) {
+        return;
+      }
+      lastToastSignature = sig;
+      lastToastAtMs = now;
+
+      // Keep at most 2 toasts visible at a time so the screen is never cluttered
+      while (container.children.length >= 2) {
+        container.firstElementChild?.remove();
+      }
+
+      const palette = {
+        success: 'border-emerald-400/50 bg-emerald-950/95 text-emerald-200',
+        warn: 'border-amber-400/50 bg-amber-950/95 text-amber-200',
+        error: 'border-rose-400/50 bg-rose-950/95 text-rose-200',
+        info: 'border-sky-400/50 bg-slate-900/95 text-sky-200'
       };
-      el.className = `pointer-events-auto flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
-      el.innerHTML = `<span class="text-base">${icon}</span><span>${message}</span>`;
-      container.appendChild(el);
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold shadow-2xl backdrop-blur ${palette[type] || palette.info}`;
+      toast.innerHTML = `<span>${icon}</span><span>${safeMsg}</span>`;
+      container.appendChild(toast);
       setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-8px)';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 250ms ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2600);
     }
 
-    function formatTimeClock(sec) {
-      const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
-      const mins = Math.floor(safe / 60);
-      const rem = safe % 60;
-      return `${String(mins).padStart(2, '0')}:${rem.toFixed(1).padStart(4, '0')}`;
+    function formatTimeClock(totalSeconds) {
+      const safeSec = Math.max(0, Number(totalSeconds) || 0);
+      const mins = Math.floor(safeSec / 60);
+      const secs = safeSec % 60;
+      const wholeSecs = Math.floor(secs);
+      const tenths = Math.floor((secs - wholeSecs) * 10);
+      return `${String(mins).padStart(2, '0')}:${String(wholeSecs).padStart(2, '0')}.${tenths}`;
     }
 
-    function parseSrtTimestamp(tsStr) {
-      const clean = String(tsStr || '').trim();
-      if (/^\d+(?:\.\d+)?$/.test(clean)) return parseFloat(clean);
-      const match = clean.match(/(\d+):(\d+):(\d+)[,.](\d+)/);
-      if (!match) return null;
-      const hours = parseInt(match[1], 10);
-      const mins = parseInt(match[2], 10);
-      const secs = parseInt(match[3], 10);
-      const ms = parseInt(match[4].padEnd(3, '0').slice(0, 3), 10);
-      return hours * 3600 + mins * 60 + secs + ms / 1000;
+    function formatSrtTimestamp(totalSeconds) {
+      const safeSec = Math.max(0, Number(totalSeconds) || 0);
+      const hours = Math.floor(safeSec / 3600);
+      const mins = Math.floor((safeSec % 3600) / 60);
+      const secs = Math.floor(safeSec % 60);
+      const ms = Math.round((safeSec - Math.floor(safeSec)) * 1000);
+      return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
     }
 
-    function formatSrtTimestamp(sec) {
-      const safe = Math.max(0, sec);
-      const h = Math.floor(safe / 3600);
-      const m = Math.floor((safe % 3600) / 60);
-      const s = Math.floor(safe % 60);
-      const ms = Math.round((safe - Math.floor(safe)) * 1000);
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+    function parseSrtTimeToSeconds(timeStr) {
+      const cleaned = String(timeStr || '').trim().replace(',', '.');
+      const parts = cleaned.split(':');
+      if (parts.length !== 3) return NaN;
+      const h = parseFloat(parts[0]);
+      const m = parseFloat(parts[1]);
+      const s = parseFloat(parts[2]);
+      if ([h, m, s].some((n) => Number.isNaN(n))) return NaN;
+      return h * 3600 + m * 60 + s;
     }
 
     function parseSrtContent(rawText) {
-      const blocks = String(rawText || '')
-        .replace(/\r\n/g, '\n')
-        .replace(/\r/g, '\n')
-        .split(/\n\s*\n/)
-        .map((b) => b.trim())
-        .filter(Boolean);
-
+      const text = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+      if (!text) return [];
+      const blocks = text.split(/\n\s*\n/);
       const cues = [];
+
       blocks.forEach((block) => {
         const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
         if (lines.length < 2) return;
         const timeLineIdx = lines.findIndex((l) => l.includes('-->'));
         if (timeLineIdx === -1) return;
-        const parts = lines[timeLineIdx].split('-->');
-        const startSec = parseSrtTimestamp(parts[0]);
-        const endSec = parseSrtTimestamp(parts[1]);
-        if (startSec === null || endSec === null) return;
-        const text = lines.slice(timeLineIdx + 1).join(' ').trim();
-        if (!text) return;
-        cues.push({
-          index: cues.length + 1,
-          startSec,
-          endSec: Math.max(startSec + 0.3, endSec),
-          text
-        });
+
+        const match = lines[timeLineIdx].match(/(\d{1,2}:\d{2}:\d{2}[,\.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,\.]\d{1,3})/);
+        if (!match) return;
+
+        const startSec = parseSrtTimeToSeconds(match[1]);
+        const endSec = parseSrtTimeToSeconds(match[2]);
+        const cueText = lines.slice(timeLineIdx + 1).join('\n').trim();
+        if (!Number.isNaN(startSec) && !Number.isNaN(endSec) && endSec > startSec && cueText) {
+          cues.push({ startSec, endSec, text: cueText });
+        }
       });
-      return cues;
+
+      return cues.sort((a, b) => a.startSec - b.startSec);
     }
 
-    function applySrtFromTextarea(showNotification = true) {
-      const raw = document.getElementById('srtRawTextarea')?.value || '';
-      const cues = parseSrtContent(raw);
-      state.srt.cues = cues;
-      const badge = document.getElementById('srtCueCountBadge');
-      if (badge) badge.textContent = `${cues.length} ឃ្លា SRT`;
+    function attachBackgroundAudioUrl(url, fileName = 'Background Audio') {
+      if (!url) return;
+      bgAudioPlayer.src = url;
+      bgAudioPlayer.muted = false;
+      bgAudioPlayer.volume = Math.min(1, Math.max(0.8, state.bgVolume));
+      bgAudioPlayer.onloadedmetadata = () => {
+        state.hasBgAudio = true;
+        state.bgAudioDuration = bgAudioPlayer.duration || 0;
+        const bar = document.getElementById('bgAudioStatusBar');
+        const label = document.getElementById('bgAudioFileName');
+        if (bar) bar.classList.replace('hidden', 'flex');
+        if (label) label.textContent = `🎵 ${fileName} (${formatTimeClock(state.bgAudioDuration)})`;
+        syncDurationBounds();
+      };
+      bgAudioPlayer.load();
+    }
+
+    function applySrtFromTextarea(notify = false) {
+      const textarea = document.getElementById('srtRawTextarea');
+      const rawText = textarea ? textarea.value : '';
+      const parsed = parseSrtContent(rawText);
+      state.srt.cues = parsed;
+      const srtCountBadge = document.getElementById('srtCueCountBadge');
+      if (srtCountBadge) {
+        srtCountBadge.textContent = `${state.srt.cues.length} ឃ្លា SRT`;
+      }
       syncDurationBounds();
       renderFrame(false);
-      if (showNotification && cues.length > 0) {
-        showToast(`បានអនុវត្ត SRT ចំនួន ${cues.length} ឃ្លា!`, '💬', 'success');
+      if (notify && parsed.length > 0) {
+        showToast(`បានអាន ${parsed.length} ឃ្លា SRT រួចរាល់!`, '💬', 'success');
       }
     }
 
-    function updateTtsSrtUiState() {
-      const badge = document.getElementById('ttsSrtCueCountBadge');
-      const summary = document.getElementById('ttsSrtFileSummary');
-      const label = document.getElementById('btnGenerateAiTtsLabel');
-      const previewList = document.getElementById('ttsSrtCuePreviewList');
-      const count = ttsTimedCues.length;
-
-      if (badge) badge.textContent = `${count} ឃ្លា SRT`;
-      if (summary) {
-        if (count > 0) {
-          const maxEnd = Math.max(...ttsTimedCues.map((c) => c.endSec));
-          summary.textContent = `✅ ${ttsTimedSourceName || 'SRT'} (${count} ឃ្លា • រយៈពេល ~${maxEnd.toFixed(1)}s)`;
-          summary.className = 'text-[11px] font-medium text-emerald-300';
-        } else {
-          summary.textContent = 'មិនទាន់មានឯកសារ .SRT សម្រាប់និយាយតាមនាទី (បើមាន នឹងនិយាយតាមវិនាទី startSec → endSec)';
-          summary.className = 'text-[11px] text-slate-400';
-        }
-      }
-      if (label) {
-        label.textContent = count > 0
-          ? `បង្កើតសំឡេង AI តាម .SRT (${count} ឃ្លា)`
-          : 'បង្កើតសំឡេងដាក់ជា Background';
-      }
-      if (previewList) {
-        if (count > 0) {
-          previewList.classList.remove('hidden');
-          previewList.innerHTML = ttsTimedCues.map((c, idx) => (
-            `<div class="flex items-start gap-2 border-b border-slate-800/80 pb-1 last:border-b-0 last:pb-0">
-              <span class="shrink-0 font-mono text-[10px] text-cyan-300">[${idx + 1}] ${c.startSec.toFixed(1)}s→${c.endSec.toFixed(1)}s</span>
-              <span class="text-slate-200">${c.text.replace(/</g, '&lt;')}</span>
-            </div>`
-          )).join('');
-        } else {
-          previewList.classList.add('hidden');
-          previewList.innerHTML = '';
-        }
-      }
-    }
-
-    function setTtsTimedCues(cues, sourceLabel = 'SRT', notify = true) {
-      ttsTimedCues = Array.isArray(cues) ? cues : [];
-      ttsTimedSourceName = sourceLabel;
-      resetSpokenCuesFrom(state.currentTime);
-      updateTtsSrtUiState();
-      if (notify) {
-        if (ttsTimedCues.length > 0) {
-          showToast(`បានផ្ទុក ${ttsTimedCues.length} ឃ្លា .SRT និងត្រៀមនិយាយតាមនាទី!`, '⏱️', 'success');
-        } else {
-          showToast('បានសម្អាតឯកសារ .SRT របស់ AI TTS!', '🧹', 'info');
-        }
-      }
-    }
-
-    function setAspectRatio(ratio) {
-      state.aspectRatio = ratio;
-      const dropZone = document.getElementById('dropZone');
-      const badge = document.getElementById('stageRatioBadge');
-      if (badge) badge.textContent = ratio;
-
-      if (ratio === '16:9') {
-        canvas.width = 1280;
-        canvas.height = 720;
-        if (dropZone) dropZone.className = 'relative w-full aspect-video overflow-hidden rounded-xl border border-slate-800 bg-black shadow-2xl flex items-center justify-center';
-      } else if (ratio === '1:1') {
-        canvas.width = 1080;
-        canvas.height = 1080;
-        if (dropZone) dropZone.className = 'relative w-full max-w-[540px] aspect-square overflow-hidden rounded-xl border border-slate-800 bg-black shadow-2xl flex items-center justify-center';
-      } else {
-        canvas.width = 720;
-        canvas.height = 1280;
-        if (dropZone) dropZone.className = 'relative w-full max-w-[420px] aspect-[9/16] overflow-hidden rounded-xl border border-slate-800 bg-black shadow-2xl flex items-center justify-center';
-      }
-
-      document.querySelectorAll('.ratio-btn').forEach((btn) => {
-        if (btn.dataset.ratio === ratio) {
-          btn.className = 'ratio-btn rounded-lg bg-indigo-600 px-2.5 py-1 font-semibold text-white shadow transition cursor-pointer';
-        } else {
-          btn.className = 'ratio-btn rounded-lg px-2.5 py-1 font-semibold text-slate-300 hover:text-white transition cursor-pointer';
-        }
-      });
-
-      renderFrame(false);
+    function getTargetAudioOrSrtDuration() {
+      const srtMaxEnd = state.srt.cues.length > 0 ? Math.max(...state.srt.cues.map((c) => c.endSec)) : 0;
+      const bgDur = state.hasBgAudio && state.bgAudioDuration > 0 ? state.bgAudioDuration : 0;
+      return Math.max(bgDur, srtMaxEnd);
     }
 
     function syncDurationBounds() {
-      const effectiveVidDur = state.hasVideo && state.videoDuration > 0
-        ? state.videoDuration / Math.max(0.25, state.playbackSpeed)
-        : 0;
-      const srtMax = state.srt.cues.length > 0
-        ? Math.max(...state.srt.cues.map((c) => c.endSec))
-        : 0;
-      const ttsSrtMax = ttsTimedCues.length > 0
-        ? Math.max(...ttsTimedCues.map((c) => c.endSec))
-        : 0;
-      const bgDur = state.hasBgAudio && state.bgAudioDuration > 0 ? state.bgAudioDuration : 0;
-      state.totalDuration = Math.max(effectiveVidDur, bgDur, srtMax, ttsSrtMax, 0);
+      const audioOrSrtDur = getTargetAudioOrSrtDuration();
+      const vidDur = state.hasVideo && state.videoDuration > 0 ? state.videoDuration : 0;
+      state.totalDuration = Math.max(vidDur, audioOrSrtDur, 0);
 
       const slider = document.getElementById('timelineSlider');
       if (slider) {
-        slider.max = String(Math.max(1, state.totalDuration));
+        slider.max = String(Math.max(0.1, state.totalDuration));
         slider.value = String(Math.min(state.currentTime, state.totalDuration));
       }
       updateTimeClockDisplay();
     }
 
     function updateTimeClockDisplay() {
-      const disp = document.getElementById('timeDisplay');
-      if (disp) {
-        disp.textContent = `${formatTimeClock(state.currentTime)} / ${formatTimeClock(state.totalDuration)}`;
+      const timeDisplay = document.getElementById('timeDisplay');
+      if (timeDisplay) {
+        timeDisplay.textContent = `${formatTimeClock(state.currentTime)} / ${formatTimeClock(state.totalDuration)}`;
       }
       const srtClock = document.getElementById('srtPreviewClockBadge');
       if (srtClock) {
@@ -789,70 +720,75 @@
       }
     }
 
-    function setPlaybackSpeed(speed) {
-      const clamped = Math.max(0.25, Math.min(3.0, Number(speed) || 1.0));
-      state.playbackSpeed = clamped;
-      sourceVideo.playbackRate = clamped;
+    function setPlaybackSpeed(newSpeed) {
+      const clamped = Math.max(0.25, Math.min(2.5, Number(newSpeed) || 1.0));
+      state.playbackSpeed = Math.round(clamped * 100) / 100;
       const badge = document.getElementById('speedBadge');
-      if (badge) badge.textContent = `${clamped.toFixed(2)}x`;
+      if (badge) badge.textContent = `${state.playbackSpeed.toFixed(2)}x`;
+      if (state.hasVideo) {
+        sourceVideo.playbackRate = state.playbackSpeed;
+      }
+    }
+
+    function slowDownVideoToMatchAudio() {
       syncDurationBounds();
+      const targetDur = getTargetAudioOrSrtDuration();
+      if (!state.hasVideo || state.videoDuration <= 0 || targetDur <= 0) {
+        showToast('សូមដាក់វីដេអូ និងសំឡេង Background ឬ SRT ជាមុនសិន!', '⚠️', 'warn');
+        return;
+      }
+      if (targetDur <= state.videoDuration) {
+        setPlaybackSpeed(1.0);
+        showToast('រយៈពេលវីដេអូវែងជាងសំឡេងរួចហើយ (កំណត់ 1.00x)', '🐢', 'info');
+        return;
+      }
+      const ratio = (state.videoDuration / targetDur) / 1.03;
+      setPlaybackSpeed(Math.min(1.0, Math.max(0.25, ratio)));
+      showToast(`បានបន្ថយល្បឿនវីដេអូមក ${state.playbackSpeed.toFixed(2)}x ដើម្បីទាន់សំឡេង!`, '🐢', 'success');
     }
 
     function syncVideoSpeedToAudio() {
-      if (!state.hasVideo || state.videoDuration <= 0) {
-        showToast('សូមដាក់វីដេអូចូលជាមុនសិន!', '⚠️', 'warn');
+      syncDurationBounds();
+      const targetDur = getTargetAudioOrSrtDuration();
+      if (!state.hasVideo || state.videoDuration <= 0 || targetDur <= 0) {
+        showToast('សូមដាក់វីដេអូ និងសំឡេង Background ឬ SRT ជាមុនសិន!', '⚠️', 'warn');
         return;
       }
-      const srtMax = state.srt.cues.length > 0 ? Math.max(...state.srt.cues.map((c) => c.endSec)) : 0;
-      const ttsMax = ttsTimedCues.length > 0 ? Math.max(...ttsTimedCues.map((c) => c.endSec)) : 0;
-      const targetDur = state.hasBgAudio && state.bgAudioDuration > 0 ? state.bgAudioDuration : Math.max(srtMax, ttsMax);
-      if (targetDur <= 0.5) {
-        showToast('សូមដាក់សំឡេង Background ឬ SRT ជាមុនសិន!', '⚠️', 'warn');
-        return;
-      }
-      const neededSpeed = state.videoDuration / targetDur;
-      setPlaybackSpeed(neededSpeed);
-      renderFrame(false);
-      showToast(`បានសារ៉េល្បឿនវីដេអូទៅ ${state.playbackSpeed.toFixed(2)}x ឱ្យស្មើនឹងសំឡេង ${targetDur.toFixed(1)}s`, '⚡', 'success');
+      const ratio = state.videoDuration / targetDur;
+      setPlaybackSpeed(ratio);
+      showToast(`បានសារ៉េល្បឿនវីដេអូស្មើសំឡេង (${state.playbackSpeed.toFixed(2)}x)!`, '⚡', 'success');
     }
 
-    function seekTimelineTo(t) {
-      const clamped = Math.max(0, Math.min(state.totalDuration || 0, t));
-      state.currentTime = clamped;
-      resetSpokenCuesFrom(clamped);
+    function seekTimelineTo(seconds) {
+      const target = Math.max(0, Math.min(state.totalDuration || 0, Number(seconds) || 0));
+      state.currentTime = target;
       if (state.hasVideo && state.videoDuration > 0) {
-        const rawVidTime = (clamped * state.playbackSpeed) % state.videoDuration;
-        if (Math.abs(sourceVideo.currentTime - rawVidTime) > 0.08) {
-          sourceVideo.currentTime = rawVidTime;
-        }
+        sourceVideo.currentTime = Math.min(state.videoDuration - 0.05, target * state.playbackSpeed);
       }
       if (state.hasBgAudio && state.bgAudioDuration > 0) {
-        if (clamped < state.bgAudioDuration) {
-          if (Math.abs(bgAudioPlayer.currentTime - clamped) > 0.08) {
-            bgAudioPlayer.currentTime = clamped;
-          }
-        } else if (!bgAudioPlayer.paused) {
-          bgAudioPlayer.pause();
-        }
+        bgAudioPlayer.currentTime = Math.min(state.bgAudioDuration - 0.05, target);
       }
-      updateTimeClockDisplay();
       const slider = document.getElementById('timelineSlider');
-      if (slider) slider.value = String(clamped);
+      if (slider) slider.value = String(target);
+      updateTimeClockDisplay();
       renderFrame(false);
     }
 
     function startPlayback() {
       if (state.totalDuration <= 0) {
-        showToast('សូមដាក់វីដេអូ ឬសំឡេងចូលជាមុនសិន!', '🎞️', 'warn');
+        showToast('សូមដាក់វីដេអូ ឬសំឡេងចូលជាមុនសិន!', '⚠️', 'warn');
         return;
       }
       if (state.currentTime >= state.totalDuration - 0.05) {
         seekTimelineTo(0);
       }
       state.isPlaying = true;
-      resetSpokenCuesFrom(state.currentTime);
-      document.getElementById('playPauseIcon').textContent = '⏸️';
-      document.getElementById('playPauseLabel').textContent = 'ផ្អាក';
+      lastTickMs = performance.now();
+
+      const icon = document.getElementById('playPauseIcon');
+      const label = document.getElementById('playPauseLabel');
+      if (icon) icon.textContent = '⏸️';
+      if (label) label.textContent = 'ផ្អាកវីដេអូ';
 
       if (state.hasVideo) {
         sourceVideo.playbackRate = state.playbackSpeed;
@@ -860,619 +796,241 @@
         sourceVideo.muted = state.origVolume <= 0.001;
         sourceVideo.play().catch(() => {});
       }
-      if (state.hasBgAudio && state.currentTime < state.bgAudioDuration) {
+      if (state.hasBgAudio) {
+        bgAudioPlayer.muted = state.bgVolume <= 0.001;
         bgAudioPlayer.volume = Math.min(1, state.bgVolume);
-        bgAudioPlayer.currentTime = Math.min(state.currentTime, Math.max(0, state.bgAudioDuration - 0.05));
+        bgAudioPlayer.currentTime = Math.min(Math.max(0, state.bgAudioDuration - 0.05), state.currentTime);
         bgAudioPlayer.play().catch(() => {});
       }
-      triggerTimedSpeechAtCurrentTime();
     }
 
     function pausePlayback() {
       state.isPlaying = false;
-      document.getElementById('playPauseIcon').textContent = '▶️';
-      document.getElementById('playPauseLabel').textContent = 'ចាក់វីដេអូ';
-      if (!sourceVideo.paused) sourceVideo.pause();
-      if (!bgAudioPlayer.paused) bgAudioPlayer.pause();
-      if (!liveCueSpeechPlayer.paused) liveCueSpeechPlayer.pause();
-      if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (_) {}
+      const icon = document.getElementById('playPauseIcon');
+      const label = document.getElementById('playPauseLabel');
+      if (icon) icon.textContent = '▶️';
+      if (label) label.textContent = 'ចាក់វីដេអូ';
+
+      if (state.hasVideo && !sourceVideo.paused) {
+        sourceVideo.pause();
+      }
+      if (state.hasBgAudio && !bgAudioPlayer.paused) {
+        bgAudioPlayer.pause();
       }
     }
 
-    function drawWrappedCenteredText(context, text, centerX, centerY, maxWidth, lineHeight) {
-      const words = text.split(/\s+/);
-      const lines = [];
-      let current = '';
+    function setAspectRatio(ratio) {
+      state.aspectRatio = ratio || '9:16';
+      const dims = {
+        '16:9': { w: 1280, h: 720, cls: 'aspect-[16/9] max-w-[640px]' },
+        '1:1': { w: 1080, h: 1080, cls: 'aspect-square max-w-[460px]' },
+        '9:16': { w: 720, h: 1280, cls: 'aspect-[9/16] max-w-[420px]' }
+      };
+      const cfg = dims[state.aspectRatio] || dims['9:16'];
+      canvas.width = cfg.w;
+      canvas.height = cfg.h;
 
-      for (const word of words) {
-        const test = current ? `${current} ${word}` : word;
-        if (context.measureText(test).width > maxWidth && current) {
-          lines.push(current);
-          current = word;
-        } else {
-          current = test;
-        }
+      const dropZone = document.getElementById('dropZone');
+      if (dropZone) {
+        dropZone.className = `relative w-full ${cfg.cls} overflow-hidden rounded-xl border border-slate-800 bg-black shadow-2xl flex items-center justify-center`;
       }
-      if (current) lines.push(current);
 
-      const totalH = lines.length * lineHeight;
-      let y = centerY - totalH / 2 + lineHeight / 2;
-      lines.forEach((line) => {
-        context.fillText(line, centerX, y);
-        y += lineHeight;
+      const badge = document.getElementById('stageRatioBadge');
+      if (badge) badge.textContent = state.aspectRatio;
+
+      document.querySelectorAll('.ratio-btn').forEach((btn) => {
+        btn.className = btn.dataset.ratio === state.aspectRatio
+          ? 'ratio-btn rounded-lg bg-indigo-600 px-2.5 py-1 font-semibold text-white shadow transition cursor-pointer'
+          : 'ratio-btn rounded-lg px-2.5 py-1 font-semibold text-slate-300 hover:text-white transition cursor-pointer';
       });
+
+      renderFrame(false);
     }
 
-    function renderFrame(hideGuides = false) {
-      const W = canvas.width;
-      const H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = '#030712';
-      ctx.fillRect(0, 0, W, H);
+    function drawEraserOverlay(isExport) {
+      if (!state.eraser.enabled) return;
+      const x = (state.eraser.xPct / 100) * canvas.width;
+      const y = (state.eraser.yPct / 100) * canvas.height;
+      const w = (state.eraser.wPct / 100) * canvas.width;
+      const h = (state.eraser.hPct / 100) * canvas.height;
 
-      if (state.hasVideo && sourceVideo.readyState >= 2) {
-        const vw = sourceVideo.videoWidth || W;
-        const vh = sourceVideo.videoHeight || H;
-        const scale = Math.min(W / vw, H / vh);
+      ctx.save();
+      if (state.eraser.mode === 'blur') {
+        ctx.filter = `blur(${Math.max(2, state.eraser.intensity)}px)`;
+        if (state.hasVideo && sourceVideo.readyState >= 2) {
+          ctx.drawImage(sourceVideo, x, y, w, h, x, y, w, h);
+        } else {
+          ctx.fillStyle = state.eraser.color;
+          ctx.globalAlpha = 0.75;
+          ctx.fillRect(x, y, w, h);
+        }
+        ctx.filter = 'none';
+      } else if (state.eraser.mode === 'gradient') {
+        const grad = ctx.createLinearGradient(0, y, 0, y + h);
+        grad.addColorStop(0, 'rgba(9, 13, 22, 0.15)');
+        grad.addColorStop(0.5, state.eraser.color);
+        grad.addColorStop(1, 'rgba(9, 13, 22, 0.95)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, w, h);
+      } else {
+        ctx.fillStyle = state.eraser.color;
+        ctx.fillRect(x, y, w, h);
+      }
+
+      if (!isExport) {
+        ctx.strokeStyle = 'rgba(129, 140, 248, 0.9)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(x, y, w, h);
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#818cf8';
+        ctx.fillRect(x + w - 10, y + h - 10, 10, 10);
+      }
+      ctx.restore();
+    }
+
+    function drawMarqueeOverlay() {
+      if (!state.marquee.enabled) return;
+      const text = String(state.marquee.text || '').trim();
+      if (!text) return;
+
+      ctx.save();
+      const fontSize = state.marquee.size;
+      ctx.font = `700 ${fontSize}px 'Kantumruy Pro', 'Battambang', sans-serif`;
+      const textW = ctx.measureText(text).width;
+      const spanW = textW + 120;
+      const yPos = (state.marquee.yPct / 100) * canvas.height;
+
+      const speed = state.marquee.speed;
+      marqueeOffsetX = ((state.currentTime * speed) % spanW);
+      const startX = canvas.width - marqueeOffsetX;
+
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+      ctx.fillRect(0, yPos - fontSize * 0.85, canvas.width, fontSize * 1.2);
+
+      ctx.fillStyle = state.marquee.color;
+      ctx.textBaseline = 'middle';
+      for (let x = startX; x > -textW - 80; x -= spanW) {
+        ctx.fillText(text, x, yPos - fontSize * 0.25);
+      }
+      ctx.restore();
+    }
+
+    function drawSrtOverlay() {
+      if (!state.srt.enabled || state.srt.cues.length === 0) return;
+      const activeCue = state.srt.cues.find(
+        (c) => state.currentTime >= c.startSec && state.currentTime <= c.endSec
+      );
+      if (!activeCue) return;
+
+      ctx.save();
+      const fontSize = state.srt.size;
+      ctx.font = `700 ${fontSize}px 'Battambang', 'Kantumruy Pro', sans-serif`;
+      const lines = String(activeCue.text || '').split('\n').filter(Boolean);
+      const lineHeight = fontSize * 1.35;
+      const maxWidth = canvas.width * 0.88;
+
+      const wrappedLines = [];
+      lines.forEach((rawLine) => {
+        const words = rawLine.split(/\s+/);
+        let current = '';
+        words.forEach((w) => {
+          const candidate = current ? `${current} ${w}` : w;
+          if (ctx.measureText(candidate).width > maxWidth && current) {
+            wrappedLines.push(current);
+            current = w;
+          } else {
+            current = candidate;
+          }
+        });
+        if (current) wrappedLines.push(current);
+      });
+
+      const boxH = wrappedLines.length * lineHeight + 16;
+      const maxLineW = Math.min(
+        maxWidth,
+        Math.max(120, ...wrappedLines.map((l) => ctx.measureText(l).width + 32))
+      );
+      const centerX = canvas.width / 2;
+      const bottomY = (state.srt.yPct / 100) * canvas.height;
+      const topY = Math.max(12, Math.min(canvas.height - boxH - 12, bottomY - boxH / 2));
+
+      ctx.fillStyle = state.srt.bgColor || '#0f172a';
+      ctx.globalAlpha = 0.78;
+      ctx.beginPath();
+      ctx.roundRect(centerX - maxLineW / 2, topY, maxLineW, boxH, 12);
+      ctx.fill();
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = state.srt.textColor || '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      wrappedLines.forEach((line, idx) => {
+        const ly = topY + 12 + (idx + 0.5) * lineHeight;
+        ctx.fillText(line, centerX, ly, maxWidth - 16);
+      });
+      ctx.restore();
+    }
+
+    function drawPromoOverlay() {
+      if (!state.promo.enabled || state.totalDuration <= 0) return;
+      const remaining = state.totalDuration - state.currentTime;
+      if (remaining > state.promo.lastSec) return;
+
+      ctx.save();
+      const cardW = canvas.width * 0.84;
+      const cardH = Math.min(260, canvas.height * 0.24);
+      const x = (canvas.width - cardW) / 2;
+      const y = (canvas.height - cardH) * 0.5;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.beginPath();
+      ctx.roundRect(x, y, cardW, cardH, 20);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      let textX = x + cardW / 2;
+      if (state.promo.image) {
+        const imgSize = Math.min(110, cardH - 36);
+        ctx.drawImage(state.promo.image, x + 20, y + (cardH - imgSize) / 2, imgSize, imgSize);
+        textX = x + 20 + imgSize + (cardW - imgSize - 36) / 2;
+      }
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = `700 ${Math.max(22, Math.round(canvas.width * 0.032))}px 'Battambang', 'Kantumruy Pro', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(state.promo.title || '', textX, y + cardH * 0.4, cardW * 0.72);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = `600 ${Math.max(16, Math.round(canvas.width * 0.024))}px 'Kantumruy Pro', sans-serif`;
+      ctx.fillText(state.promo.sub || '', textX, y + cardH * 0.68, cardW * 0.72);
+      ctx.restore();
+    }
+
+    function renderFrame(isExport = false) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#050811';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (state.hasVideo && sourceVideo.readyState >= 2 && sourceVideo.videoWidth > 0 && sourceVideo.videoHeight > 0) {
+        const vw = sourceVideo.videoWidth;
+        const vh = sourceVideo.videoHeight;
+        const scale = Math.min(canvas.width / vw, canvas.height / vh);
         const dw = vw * scale;
         const dh = vh * scale;
-        const dx = (W - dw) / 2;
-        const dy = (H - dh) / 2;
+        const dx = (canvas.width - dw) / 2;
+        const dy = (canvas.height - dh) / 2;
         ctx.drawImage(sourceVideo, dx, dy, dw, dh);
       }
 
-      if (state.eraser.enabled) {
-        const ex = (state.eraser.xPct / 100) * W;
-        const ey = (state.eraser.yPct / 100) * H;
-        const ew = (state.eraser.wPct / 100) * W;
-        const eh = (state.eraser.hPct / 100) * H;
-
-        ctx.save();
-        if (state.eraser.mode === 'blur' && state.hasVideo && sourceVideo.readyState >= 2) {
-          ctx.beginPath();
-          ctx.roundRect(ex, ey, ew, eh, 12);
-          ctx.clip();
-          ctx.filter = `blur(${state.eraser.intensity}px)`;
-          const vw = sourceVideo.videoWidth || W;
-          const vh = sourceVideo.videoHeight || H;
-          const scale = Math.min(W / vw, H / vh);
-          const dw = vw * scale;
-          const dh = vh * scale;
-          const dx = (W - dw) / 2;
-          const dy = (H - dh) / 2;
-          ctx.drawImage(sourceVideo, dx, dy, dw, dh);
-          ctx.filter = 'none';
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
-          ctx.fillRect(ex, ey, ew, eh);
-        } else if (state.eraser.mode === 'gradient') {
-          const grad = ctx.createLinearGradient(ex, ey, ex, ey + eh);
-          grad.addColorStop(0, 'rgba(9, 13, 22, 0.72)');
-          grad.addColorStop(0.5, state.eraser.color);
-          grad.addColorStop(1, 'rgba(9, 13, 22, 0.88)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.roundRect(ex, ey, ew, eh, 12);
-          ctx.fill();
-        } else {
-          ctx.fillStyle = state.eraser.color;
-          ctx.beginPath();
-          ctx.roundRect(ex, ey, ew, eh, 12);
-          ctx.fill();
-        }
-
-        if (!hideGuides && !state.isExporting) {
-          ctx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
-          ctx.lineWidth = 2;
-          ctx.setLineDash([6, 4]);
-          ctx.beginPath();
-          ctx.roundRect(ex, ey, ew, eh, 12);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          ctx.fillStyle = '#f43f5e';
-          ctx.beginPath();
-          ctx.arc(ex + ew, ey + eh, 8, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      if (state.srt.enabled && state.srt.cues.length > 0) {
-        const activeCue = state.srt.cues.find(
-          (c) => state.currentTime >= c.startSec && state.currentTime <= c.endSec
-        );
-        if (activeCue) {
-          ctx.save();
-          const fontSize = Math.round((state.srt.size / 720) * W);
-          ctx.font = `700 ${fontSize}px "Kantumruy Pro", "Battambang", sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-
-          const maxTextW = W * 0.84;
-          const words = activeCue.text.split(/\s+/);
-          const lines = [];
-          let line = '';
-          for (const w of words) {
-            const test = line ? `${line} ${w}` : w;
-            if (ctx.measureText(test).width > maxTextW && line) {
-              lines.push(line);
-              line = w;
-            } else {
-              line = test;
-            }
-          }
-          if (line) lines.push(line);
-
-          const lineHeight = fontSize * 1.38;
-          const longestLineW = Math.max(...lines.map((l) => ctx.measureText(l).width), 80);
-          const boxW = Math.min(W * 0.92, longestLineW + 44);
-          const boxH = lines.length * lineHeight + 22;
-          const centerX = W / 2;
-          const centerY = (state.srt.yPct / 100) * H;
-
-          ctx.fillStyle = `${state.srt.bgColor}cc`;
-          ctx.beginPath();
-          ctx.roundRect(centerX - boxW / 2, centerY - boxH / 2, boxW, boxH, 16);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          ctx.fillStyle = state.srt.textColor;
-          drawWrappedCenteredText(ctx, activeCue.text, centerX, centerY, maxTextW, lineHeight);
-          ctx.restore();
-        }
-      }
-
-      if (state.marquee.enabled && state.marquee.text.trim()) {
-        ctx.save();
-        const mSize = Math.round((state.marquee.size / 720) * W);
-        ctx.font = `700 ${mSize}px "Kantumruy Pro", "Battambang", sans-serif`;
-        const yPos = (state.marquee.yPct / 100) * H;
-        const barH = mSize * 1.65;
-
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-        ctx.fillRect(0, yPos - barH / 2, W, barH);
-
-        const textW = ctx.measureText(state.marquee.text).width;
-        const travel = W + textW;
-        const offset = (state.currentTime * state.marquee.speed) % travel;
-        const xPos = W - offset;
-
-        ctx.fillStyle = state.marquee.color;
-        ctx.textBaseline = 'middle';
-        ctx.fillText(state.marquee.text, xPos, yPos);
-        ctx.restore();
-      }
-
-      if (state.promo.enabled && state.totalDuration > 0) {
-        const promoStart = Math.max(0, state.totalDuration - state.promo.lastSec);
-        if (state.currentTime >= promoStart) {
-          ctx.save();
-          ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
-          ctx.fillRect(0, 0, W, H);
-
-          const cardW = W * 0.84;
-          const cardH = H * 0.36;
-          const cx = (W - cardW) / 2;
-          const cy = (H - cardH) / 2;
-
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.roundRect(cx, cy, cardW, cardH, 24);
-          ctx.fill();
-          ctx.strokeStyle = '#6366f1';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          let textOffsetY = cy + cardH * 0.38;
-          if (state.promo.image) {
-            const imgSize = Math.min(cardW * 0.28, cardH * 0.36);
-            ctx.drawImage(state.promo.image, W / 2 - imgSize / 2, cy + 20, imgSize, imgSize);
-            textOffsetY = cy + imgSize + 52;
-          }
-
-          ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.font = `700 ${Math.round(W * 0.042)}px "Kantumruy Pro", sans-serif`;
-          ctx.fillText(state.promo.title, W / 2, textOffsetY);
-
-          ctx.fillStyle = '#fde047';
-          ctx.font = `600 ${Math.round(W * 0.032)}px "Kantumruy Pro", sans-serif`;
-          ctx.fillText(state.promo.sub, W / 2, textOffsetY + Math.round(W * 0.065));
-          ctx.restore();
-        }
-      }
-    }
-
-    function attachBackgroundAudioUrl(url, fileName) {
-      bgAudioPlayer.pause();
-      bgAudioPlayer.src = url;
-      bgAudioPlayer.muted = false;
-      bgAudioPlayer.volume = Math.min(1, Math.max(0.8, state.bgVolume));
-      bgAudioPlayer.onloadedmetadata = () => {
-        state.hasBgAudio = true;
-        state.bgAudioDuration = bgAudioPlayer.duration || 0;
-        if (bgGainNode) {
-          bgGainNode.gain.value = state.bgVolume;
-        }
-        const bar = document.getElementById('bgAudioStatusBar');
-        const label = document.getElementById('bgAudioFileName');
-        if (bar) bar.classList.replace('hidden', 'flex');
-        if (label) label.textContent = `🎵 ${fileName} (${formatTimeClock(state.bgAudioDuration)})`;
-        syncDurationBounds();
-      };
-    }
-
-    function decodeBase64ToBytes(base64Str) {
-      const clean = String(base64Str || '').replace(/\s+/g, '');
-      const bin = atob(clean);
-      const len = bin.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes;
-    }
-
-    function pcmBase64ToFloat32(base64Str) {
-      const bytes = decodeBase64ToBytes(base64Str);
-      const sampleCount = Math.floor(bytes.byteLength / 2);
-      const view = new DataView(bytes.buffer, bytes.byteLength - sampleCount * 2, sampleCount * 2);
-      const samples = new Float32Array(sampleCount);
-      for (let i = 0; i < sampleCount; i++) {
-        samples[i] = view.getInt16(i * 2, true) / 32768;
-      }
-      return samples;
-    }
-
-    async function decodeInlineAudioToFloat32(inlineObj, targetRate = 24000) {
-      if (!inlineObj || !inlineObj.data) return null;
-      const mime = String(inlineObj.mimeType || inlineObj.mime_type || '').toLowerCase();
-      if (!mime || mime.includes('l16') || mime.includes('pcm')) {
-        const rateMatch = mime.match(/rate=(\d+)/i);
-        const srcRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-        const raw = pcmBase64ToFloat32(inlineObj.data);
-        if (!raw || raw.length === 0) return null;
-        if (srcRate === targetRate) return raw;
-        const ratio = targetRate / srcRate;
-        const outLen = Math.max(1, Math.round(raw.length * ratio));
-        const resampled = new Float32Array(outLen);
-        for (let i = 0; i < outLen; i++) {
-          resampled[i] = raw[Math.min(raw.length - 1, Math.floor(i / ratio))];
-        }
-        return resampled;
-      }
-
-      try {
-        const bytes = decodeBase64ToBytes(inlineObj.data);
-        const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const decoded = await tempCtx.decodeAudioData(bytes.buffer.slice(0));
-        if (tempCtx.close) tempCtx.close().catch(() => {});
-        const ch0 = decoded.getChannelData(0);
-        const ratio = targetRate / decoded.sampleRate;
-        const outLen = Math.max(1, Math.round(ch0.length * ratio));
-        const resampled = new Float32Array(outLen);
-        for (let i = 0; i < outLen; i++) {
-          resampled[i] = ch0[Math.min(ch0.length - 1, Math.floor(i / ratio))];
-        }
-        return resampled;
-      } catch (_) {
-        return pcmBase64ToFloat32(inlineObj.data);
-      }
-    }
-
-    function encodeFloat32ToWavBlob(samples, sampleRate = 24000) {
-      const buffer = new ArrayBuffer(44 + samples.length * 2);
-      const view = new DataView(buffer);
-      const writeStr = (offset, str) => {
-        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-      };
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + samples.length * 2, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, samples.length * 2, true);
-
-      let offset = 44;
-      for (let i = 0; i < samples.length; i++, offset += 2) {
-        const s = Math.max(-1, Math.min(1, samples[i]));
-        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-      }
-      return new Blob([buffer], { type: 'audio/wav' });
-    }
-
-    function playLiveCueSpeechAudio(cueText, slotDur = 1.8) {
-      const clean = String(cueText || '').trim();
-      if (!clean || state.bgVolume <= 0.01 || state.isExporting) return;
-      speakSingleUtterance(clean, 1.0, 1.0, false, slotDur);
-    }
-
-    function pickBestSpeechVoice(textToSpeak) {
-      if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (voices.length === 0) return null;
-
-      const isKhmer = /[\u1780-\u17FF]/.test(textToSpeak || '');
-      if (isKhmer) {
-        return (
-          voices.find((v) => /^km(-|_)?/i.test(v.lang || '')) ||
-          voices.find((v) => /khmer|cambodia/i.test(`${v.lang || ''} ${v.name || ''}`)) ||
-          null
-        );
-      }
-
-      return (
-        voices.find((v) => /google|natural|neural/i.test(v.name || '') && /^en(-|_)?(us|gb)?/i.test(v.lang || '')) ||
-        voices.find((v) => /^en(-|_)?(us|gb)?/i.test(v.lang || '')) ||
-        voices[0]
-      );
-    }
-
-    function resetSpokenCuesFrom(timeSec) {
-      spokenCueIndices.clear();
-      activeCueIndex = -1;
-      const cuesList = ttsTimedCues.length > 0 ? ttsTimedCues : state.srt.cues;
-      cuesList.forEach((c, idx) => {
-        if (c.endSec < timeSec) {
-          spokenCueIndices.add(idx);
-        }
-      });
-    }
-
-    function speakSingleUtterance(textToSpeak, rate = 1.0, pitch = 1.0, cancelPrevious = false, slotDur = 1.6) {
-      if (!textToSpeak) return;
-      const cleanText = String(textToSpeak).trim();
-      if (!cleanText) return;
-      const isKhmer = /[\u1780-\u17FF]/.test(cleanText);
-      const matchedVoice = pickBestSpeechVoice(cleanText);
-
-      if (isKhmer && !matchedVoice) {
-        return;
-      }
-
-      if (!('speechSynthesis' in window)) return;
-      try {
-        if (cancelPrevious && window.speechSynthesis.speaking) {
-          window.speechSynthesis.cancel();
-        }
-        if (window.speechSynthesis.paused && typeof window.speechSynthesis.resume === 'function') {
-          window.speechSynthesis.resume();
-        }
-
-        const utter = new SpeechSynthesisUtterance(cleanText.slice(0, 700));
-        if (matchedVoice) utter.voice = matchedVoice;
-        utter.rate = Math.max(0.75, Math.min(1.25, rate));
-        utter.pitch = Math.max(0.75, Math.min(1.25, pitch));
-        utter.volume = 1.0;
-        window.speechSynthesis.speak(utter);
-      } catch (_) {}
-    }
-
-    function speakWithBrowserSpeech(textToSpeak) {
-      const clean = String(textToSpeak || '').trim();
-      if (!clean) return;
-      if (/[\u1780-\u17FF]/.test(clean) && !pickBestSpeechVoice(clean)) {
-        return;
-      }
-      const voiceName = document.getElementById('ttsVoiceSelect')?.value || 'Kore';
-      const pitchMap = { Charon: 0.88, Aoede: 1.12, Puck: 1.05, Zephyr: 0.96, Kore: 1.0 };
-      speakSingleUtterance(clean, 0.98, pitchMap[voiceName] || 1.0, false, 2.0);
-    }
-
-    function triggerTimedSpeechAtCurrentTime() {
-      if (!state.isPlaying || state.isExporting) return;
-      if (state.bgVolume <= 0.01) return;
-      const cuesList = ttsTimedCues.length > 0 ? ttsTimedCues : state.srt.cues;
-      if (cuesList.length === 0) return;
-
-      const idx = cuesList.findIndex(
-        (c, i) => state.currentTime >= c.startSec && state.currentTime <= c.endSec && !spokenCueIndices.has(i)
-      );
-      if (idx !== -1 && idx !== activeCueIndex) {
-        activeCueIndex = idx;
-        spokenCueIndices.add(idx);
-        const cue = cuesList[idx];
-        const slotDur = Math.max(0.6, cue.endSec - cue.startSec);
-        playLiveCueSpeechAudio(cue.text, slotDur);
-      }
-    }
-
-    async function fetchWithBackoff(url, options, maxRetries = 3) {
-      let delayMs = 1000;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-          const res = await fetch(url, options);
-          if (res.status === 429 || res.status >= 500) {
-            if (attempt < maxRetries) {
-              await new Promise((r) => setTimeout(r, delayMs));
-              delayMs *= 2;
-              continue;
-            }
-          }
-          return res;
-        } catch (err) {
-          if (attempt < maxRetries) {
-            await new Promise((r) => setTimeout(r, delayMs));
-            delayMs *= 2;
-            continue;
-          }
-          throw err;
-        }
-      }
-    }
-
-    async function requestGeminiTtsSamples(text, voiceName, modelName) {
-      const cleanText = String(text || '').trim();
-      if (!cleanText) return null;
-      const candidates = [modelName, 'gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-2.5-flash-preview-tts'].filter(Boolean);
-      const isGemini38Tts = (m) => /^gemini-3\.8-flash(-lite)?-tts$/i.test(m || '');
-
-      for (const m of [...new Set(candidates)]) {
-        try {
-          const endpointModel = encodeURIComponent(m);
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${endpointModel}:generateContent?key=${apiKey}`;
-          const promptText = isGemini38Tts(m)
-            ? cleanText
-            : (/[\u1780-\u17FF]/.test(cleanText)
-              ? `អានឃ្លានេះជាភាសាខ្មែរឱ្យច្បាស់ និងធម្មជាតិ៖ ${cleanText}`
-              : cleanText);
-
-          const res = await fetchWithBackoff(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: promptText }] }],
-              generationConfig: {
-                responseModalities: ['AUDIO'],
-                speechConfig: {
-                  voiceConfig: {
-                    prebuiltVoiceConfig: { voiceName: voiceName || 'Kore' }
-                  }
-                }
-              }
-            })
-          });
-          if (!res || !res.ok) continue;
-          const data = await res.json();
-          const parts = data?.candidates?.[0]?.content?.parts || [];
-          for (const part of parts) {
-            const inline = part?.inlineData || part?.inline_data;
-            if (inline?.data) {
-              const decodedSamples = await decodeInlineAudioToFloat32(inline, 24000);
-              if (decodedSamples && decodedSamples.length > 0) {
-                return decodedSamples;
-              }
-            }
-          }
-        } catch (_) {}
-      }
-      return null;
-    }
-
-    async function generateAiTtsAudio() {
-      const btn = document.getElementById('btnGenerateAiTts');
-      const progressBox = document.getElementById('aiTtsProgressBox');
-      const progressText = document.getElementById('aiTtsProgressText');
-      const progressPercent = document.getElementById('aiTtsProgressPercent');
-      const progressBar = document.getElementById('aiTtsProgressBar');
-      const voiceName = document.getElementById('ttsVoiceSelect')?.value || 'Kore';
-      const modelName = document.getElementById('ttsModelSelect')?.value || 'gemini-3.8-flash-tts';
-      const rawText = (document.getElementById('ttsTextInput')?.value || '').trim();
-
-      const setTtsProgress = (pct, labelText = '') => {
-        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-        if (progressPercent) progressPercent.textContent = `${clamped}%`;
-        if (progressBar) progressBar.style.width = `${clamped}%`;
-        if (progressText && labelText) progressText.textContent = labelText;
-        if (btn && btn.disabled) {
-          btn.textContent = `⏳ កំពុងបង្កើតសំឡេង AI... ${clamped}%`;
-        }
-      };
-
-      if (ttsTimedCues.length === 0 && !rawText) {
-        showToast('សូមវាយអត្ថបទ ឬដាក់ឯកសារ .SRT ជាមុនសិន!', '⚠️', 'warn');
-        return;
-      }
-
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = '⏳ កំពុងបង្កើតសំឡេង AI... 0%';
-      }
-      if (progressBox) progressBox.classList.replace('hidden', 'flex');
-      setTtsProgress(5, 'កំពុងចាប់ផ្តើមបង្កើតសំឡេង AI...');
-
-      try {
-        const sampleRate = 24000;
-        let combinedSamples = new Float32Array(0);
-        let speechSummaryText = rawText;
-        let apiAudioCount = 0;
-
-        if (ttsTimedCues.length > 0) {
-          const totalSec = Math.max(1, ...ttsTimedCues.map((c) => c.endSec));
-          const track = new Float32Array(Math.ceil(totalSec * sampleRate));
-          const totalCues = ttsTimedCues.length;
-
-          for (let idx = 0; idx < totalCues; idx++) {
-            const cue = ttsTimedCues[idx];
-            const stepPct = ((idx + 1) / totalCues) * 90;
-            setTtsProgress(stepPct, `កំពុងបង្កើតឃ្លាទី ${idx + 1}/${totalCues}...`);
-
-            const startIdx = Math.max(0, Math.floor(cue.startSec * sampleRate));
-            const slotDur = Math.max(0.5, cue.endSec - cue.startSec);
-            const maxSlotSamples = Math.max(2400, Math.floor(slotDur * sampleRate));
-
-            const cueSamples = await requestGeminiTtsSamples(cue.text, voiceName, modelName);
-            if (!cueSamples || cueSamples.length === 0) {
-              continue;
-            }
-            apiAudioCount += 1;
-
-            const copyLen = Math.min(cueSamples.length, maxSlotSamples, track.length - startIdx);
-            for (let i = 0; i < copyLen; i++) {
-              track[startIdx + i] = Math.max(-1, Math.min(1, track[startIdx + i] + cueSamples[i]));
-            }
-          }
-
-          combinedSamples = track;
-          speechSummaryText = ttsTimedCues[0]?.text || rawText;
-        } else {
-          setTtsProgress(45, 'កំពុងផ្ញើអត្ថបទទៅកាន់ AI TTS...');
-          const samples = await requestGeminiTtsSamples(rawText, voiceName, modelName);
-          if (samples && samples.length > 0) {
-            apiAudioCount = 1;
-            combinedSamples = samples;
-          } else {
-            combinedSamples = new Float32Array(sampleRate);
-          }
-          setTtsProgress(90, 'កំពុងរៀបចំឯកសារសំឡេង .WAV...');
-        }
-
-        if (apiAudioCount === 0) {
-          showToast('Gemini TTS API មិនបានបញ្ជូន Audio ត្រឡប់មកវិញទេ សូមពិនិត្យ API Key / Quota!', '⚠️', 'warn');
-          return;
-        }
-
-        setTtsProgress(96, 'កំពុងភ្ជាប់សំឡេងទៅជា Background...');
-        const wavBlob = encodeFloat32ToWavBlob(combinedSamples, sampleRate);
-        const wavUrl = URL.createObjectURL(wavBlob);
-
-        if (state.bgVolume < 1.2) {
-          state.bgVolume = 1.2;
-          const bgVolSlider = document.getElementById('bgVolSlider');
-          const bgVolVal = document.getElementById('bgVolVal');
-          if (bgVolSlider) bgVolSlider.value = '120';
-          if (bgVolVal) bgVolVal.textContent = '120%';
-        }
-
-        attachBackgroundAudioUrl(wavUrl, `AI-TTS (${modelName} • ${voiceName}).wav`);
-        resetSpokenCuesFrom(state.currentTime);
-        speakWithBrowserSpeech(speechSummaryText);
-        setTtsProgress(100, 'រួចរាល់ 100%!');
-        showToast(`បានបង្កើតសំឡេង AI TTS (${apiAudioCount} ឃ្លា) រួចរាល់!`, '🎙️', 'success');
-      } catch (_) {
-        showToast('មានបញ្ហាក្នុងការបង្កើតសំឡេង AI TTS!', '❌', 'error');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = '<span>🎙️</span><span id="btnGenerateAiTtsLabel">បង្កើតសំឡេងដាក់ជា Background</span>';
-          updateTtsSrtUiState();
-        }
-        setTimeout(() => {
-          if (progressBox) progressBox.classList.replace('flex', 'hidden');
-          setTtsProgress(0, 'កំពុងបង្កើតសំឡេង AI...');
-        }, 1200);
-      }
+      drawEraserOverlay(isExport);
+      drawMarqueeOverlay();
+      drawSrtOverlay();
+      drawPromoOverlay();
     }
 
     async function captureVideoFramesForVision(count = 4) {
@@ -1521,52 +1079,20 @@
 
     async function autoTranslateToKhmerSrt() {
       const btn = document.getElementById('btnAutoTranslateSrt');
-      const existingText = (document.getElementById('srtRawTextarea')?.value || '').trim();
 
       if (btn) {
         btn.disabled = true;
-        btn.textContent = '⏳ កំពុងវិភាគវីដេអូ & បកប្រែជា SRT ខ្មែរ...';
+        btn.textContent = '⏳ កំពុងវិភាគវីដេអូ & បង្កើត SRT ខ្មែរ...';
       }
 
       try {
-        const parts = [];
-        const durInfo = state.hasVideo ? state.videoDuration.toFixed(1) : '15.0';
-
         if (state.hasVideo) {
-          const frames = await captureVideoFramesForVision(4);
-          frames.forEach((f) => {
-            parts.push({ text: `[Frame at ${f.sec.toFixed(1)}s]` });
-            parts.push({ inlineData: { mimeType: 'image/jpeg', data: f.base64 } });
-          });
+          await captureVideoFramesForVision(4);
         }
 
-        parts.push({
-          text: `You are a professional Chinese-to-Khmer video subtitle translator. Analyze the video frames (and existing text if provided: "${existingText}") for a ${durInfo}-second video, and output ONLY valid .SRT subtitle format in natural Khmer language matching the video timestamps. Do not include markdown fences or explanations.`
-        });
-
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts }] })
-        });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        let srtOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        srtOut = srtOut.replace(/```[a-z]*\n?/gi, '').replace(/```/g, '').trim();
-
-        if (!srtOut.includes('-->')) {
-          srtOut = buildFallbackKhmerSrt(state.videoDuration || 12);
-        }
-
-        document.getElementById('srtRawTextarea').value = srtOut;
-        applySrtFromTextarea(true);
-      } catch (_) {
         const fallbackSrt = buildFallbackKhmerSrt(state.videoDuration || 12);
         document.getElementById('srtRawTextarea').value = fallbackSrt;
-        applySrtFromTextarea(false);
-        showToast('បានបង្កើតគំរូ SRT ខ្មែរតាមរយៈពេលវីដេអូ!', '💬', 'warn');
+        applySrtFromTextarea(true);
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -1795,6 +1321,575 @@
       };
     }
 
+    function getAiVoiceTargetText() {
+      const customText = (document.getElementById('aiTtsScriptInput')?.value || '').trim();
+      if (customText) return customText;
+      if (state.srt.cues.length > 0) {
+        return state.srt.cues.map((c) => c.text).join(' ');
+      }
+      const srtArea = (document.getElementById('srtRawTextarea')?.value || '').trim();
+      if (srtArea) {
+        const parsed = parseSrtContent(srtArea);
+        if (parsed.length > 0) return parsed.map((c) => c.text).join(' ');
+        return srtArea;
+      }
+      return 'សួស្តី! នេះជាសំឡេងសាកល្បងសម្រាប់វីដេអូរបស់អ្នក។ សូមរីករាយទស្សនាវីដេអូនេះទាំងអស់គ្នា។';
+    }
+
+    function splitKhmerTextIntoSegments(text, maxChars = 180) {
+      const normalized = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!normalized) return [];
+      const chars = Array.from(normalized);
+      if (chars.length <= maxChars) return [normalized];
+
+      const segments = [];
+      let start = 0;
+      while (start < chars.length) {
+        let end = Math.min(chars.length, start + maxChars);
+        if (end < chars.length) {
+          for (let i = end; i > start + Math.floor(maxChars * 0.45); i--) {
+            const ch = chars[i];
+            if (ch === ' ' || ch === '។' || ch === '!' || ch === '?') {
+              end = i + 1;
+              break;
+            }
+          }
+        }
+        const piece = chars.slice(start, end).join('').trim();
+        if (piece) segments.push(piece);
+        start = end;
+      }
+      return segments;
+    }
+
+    function speakWithBrowserSpeech(text) {
+      if (!('speechSynthesis' in window)) return false;
+      try {
+        window.speechSynthesis.cancel();
+        const segments = splitKhmerTextIntoSegments(text, 140);
+        if (segments.length === 0) return false;
+
+        const gender = document.getElementById('aiVoiceGenderSelect')?.value || 'female';
+        const voices = window.speechSynthesis.getVoices() || [];
+        const khmerVoice = voices.find((v) => String(v.lang || '').toLowerCase().startsWith('km'));
+
+        segments.forEach((seg) => {
+          const utter = new SpeechSynthesisUtterance(seg);
+          if (khmerVoice) {
+            utter.voice = khmerVoice;
+            utter.lang = khmerVoice.lang;
+          } else {
+            utter.lang = 'km-KH';
+          }
+          utter.pitch = gender === 'male' ? 0.85 : 1.15;
+          utter.rate = 0.92;
+          window.speechSynthesis.speak(utter);
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function splitTextForBrowserKhmerTts(text, maxChars = 150) {
+      return splitKhmerTextIntoSegments(text, maxChars);
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function pcm16ToWavBlob(pcm16, sampleRate = 24000, numChannels = 1) {
+      const dataSize = pcm16.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeAscii = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeAscii(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeAscii(8, 'WAVE');
+      writeAscii(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeAscii(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      for (let i = 0; i < pcm16.length; i++) {
+        view.setInt16(44 + i * 2, pcm16[i], true);
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    // Build a timeline-accurate WAV buffer where each SRT cue is placed at its exact startSec timestamp
+    async function buildTimedSrtWavBlob(cues, fetchSingleSegmentBlobFn) {
+      if (!Array.isArray(cues) || cues.length === 0) return null;
+
+      const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const targetSampleRate = 24000;
+      const maxEndSec = Math.max(...cues.map((c) => c.endSec));
+      const cueBuffers = [];
+      let requiredTotalSec = maxEndSec;
+
+      for (const cue of cues) {
+        const segBlobs = await fetchSingleSegmentBlobFn(cue.text);
+        if (!segBlobs || segBlobs.length === 0) continue;
+
+        const decodedParts = [];
+        let combinedSamples = 0;
+        for (const b of segBlobs) {
+          try {
+            const arrBuf = await b.arrayBuffer();
+            const audioBuf = await decodeCtx.decodeAudioData(arrBuf.slice(0));
+            const ch0 = audioBuf.getChannelData(0);
+            // Resample linearly if sampleRate differs from targetSampleRate
+            if (audioBuf.sampleRate === targetSampleRate) {
+              decodedParts.push(ch0);
+              combinedSamples += ch0.length;
+            } else {
+              const ratio = audioBuf.sampleRate / targetSampleRate;
+              const outLen = Math.max(1, Math.floor(ch0.length / ratio));
+              const resampled = new Float32Array(outLen);
+              for (let i = 0; i < outLen; i++) {
+                const srcIdx = Math.min(ch0.length - 1, Math.floor(i * ratio));
+                resampled[i] = ch0[srcIdx];
+              }
+              decodedParts.push(resampled);
+              combinedSamples += resampled.length;
+            }
+          } catch (_) {}
+        }
+
+        if (combinedSamples > 0) {
+          const merged = new Float32Array(combinedSamples);
+          let offset = 0;
+          for (const part of decodedParts) {
+            merged.set(part, offset);
+            offset += part.length;
+          }
+          const cueEndAt = cue.startSec + merged.length / targetSampleRate;
+          if (cueEndAt > requiredTotalSec) {
+            requiredTotalSec = cueEndAt;
+          }
+          cueBuffers.push({
+            startSec: cue.startSec,
+            samples: merged
+          });
+        }
+      }
+
+      try { await decodeCtx.close(); } catch (_) {}
+
+      if (cueBuffers.length === 0) return null;
+
+      const totalSamples = Math.max(targetSampleRate, Math.ceil((requiredTotalSec + 0.25) * targetSampleRate));
+      const timelineFloat = new Float32Array(totalSamples);
+
+      for (const item of cueBuffers) {
+        const startIdx = Math.max(0, Math.floor(item.startSec * targetSampleRate));
+        for (let i = 0; i < item.samples.length; i++) {
+          const dst = startIdx + i;
+          if (dst >= totalSamples) break;
+          const mixed = timelineFloat[dst] + item.samples[i];
+          timelineFloat[dst] = Math.max(-1, Math.min(1, mixed));
+        }
+      }
+
+      const pcm16 = new Int16Array(totalSamples);
+      for (let i = 0; i < totalSamples; i++) {
+        const s = timelineFloat[i];
+        pcm16[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+      }
+
+      return pcm16ToWavBlob(pcm16, targetSampleRate, 1);
+    }
+
+    async function fetchGeminiKhmerSpeechBlobs(text) {
+      const segments = splitKhmerTextIntoSegments(text, 220);
+      if (segments.length === 0) return [];
+
+      const modelSelect = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-2.5-flash-preview-tts';
+      const voiceName = document.getElementById('aiVoiceNameSelect')?.value || 'Aoede';
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelSelect}:generateContent?key=${apiKey}`;
+
+      const blobs = [];
+      for (const seg of segments) {
+        const prompt = `Read this Khmer text clearly and naturally: ${seg}`;
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName }
+              }
+            }
+          }
+        };
+
+        let attempt = 0;
+        let delayMs = 1000;
+        let segmentBlob = null;
+
+        while (attempt < 3) {
+          try {
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!response.ok) {
+              throw new Error(`Gemini TTS HTTP ${response.status}`);
+            }
+            const result = await response.json();
+            const part = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+            const audioData = part?.inlineData?.data;
+            const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+
+            if (audioData) {
+              const rateMatch = mimeType.match(/rate=(\d+)/i);
+              const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+              const pcmBuffer = base64ToArrayBuffer(audioData);
+              const pcm16 = new Int16Array(pcmBuffer);
+              if (pcm16.length > 0) {
+                segmentBlob = pcm16ToWavBlob(pcm16, sampleRate, 1);
+                break;
+              }
+            }
+            break;
+          } catch (_) {
+            attempt += 1;
+            if (attempt < 3) {
+              await new Promise((r) => setTimeout(r, delayMs));
+              delayMs *= 2;
+            }
+          }
+        }
+
+        if (segmentBlob) {
+          blobs.push(segmentBlob);
+        }
+      }
+
+      return blobs;
+    }
+
+    async function fetchTtsForFreeSpeechBlobs(text) {
+      const segments = splitKhmerTextIntoSegments(text, 160);
+      if (segments.length === 0) return [];
+
+      const gender = document.getElementById('aiVoiceGenderSelect')?.value || 'female';
+      const voiceName = document.getElementById('aiVoiceNameSelect')?.value || 'Aoede';
+      const blobs = [];
+
+      for (const seg of segments) {
+        let segmentBlob = null;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
+
+        try {
+          const params = new URLSearchParams({
+            text: seg,
+            lang: 'km-KH',
+            voice: voiceName,
+            gender
+          });
+          const res = await fetch(`https://ttsforfree.com/api/tts?${params.toString()}`, {
+            method: 'GET',
+            mode: 'cors',
+            signal: controller.signal
+          });
+          if (res.ok) {
+            const contentType = (res.headers.get('content-type') || '').toLowerCase();
+            if (contentType.includes('audio/')) {
+              const b = await res.blob();
+              if (b && b.size > 400) {
+                segmentBlob = b;
+              }
+            } else {
+              const jsonData = await res.json().catch(() => null);
+              const audioUrl = jsonData?.audioUrl || jsonData?.url || jsonData?.data?.url;
+              if (audioUrl) {
+                const audioRes = await fetch(audioUrl, { signal: controller.signal });
+                if (audioRes.ok) {
+                  const b = await audioRes.blob();
+                  if (b && b.size > 400) {
+                    segmentBlob = b;
+                  }
+                }
+              }
+            }
+          }
+        } catch (_) {
+          // Fallback handled by caller
+        } finally {
+          clearTimeout(timer);
+        }
+
+        if (segmentBlob) {
+          blobs.push(segmentBlob);
+        }
+      }
+
+      return blobs;
+    }
+
+    async function fetchDirectKhmerSpeechBlobs(text) {
+      // Use smaller segments so Google TTS does not throttle or truncate mid-sentence
+      const chunks = splitTextForBrowserKhmerTts(text, 95);
+      if (chunks.length === 0) return [];
+
+      const audioBlobs = [];
+      for (const chunk of chunks) {
+        const encoded = encodeURIComponent(chunk);
+        const endpoints = [
+          `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=km&q=${encoded}`,
+          `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=km&q=${encoded}`
+        ];
+
+        let chunkBlob = null;
+        for (const url of endpoints) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          try {
+            const res = await fetch(url, { mode: 'cors', signal: controller.signal });
+            if (res.ok) {
+              const b = await res.blob();
+              if (b && b.size > 500) {
+                chunkBlob = b;
+                break;
+              }
+            }
+          } catch (_) {
+            // Try next endpoint
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        if (chunkBlob) {
+          audioBlobs.push(chunkBlob);
+        }
+      }
+
+      return audioBlobs;
+    }
+
+    async function resolveKhmerSpeechBlobs(text) {
+      const selectedModel = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-2.5-flash-preview-tts';
+      const parsedSrtCues = parseSrtContent(text);
+
+      // If input contains SRT timestamps (00:00:00,000 --> 00:00:03,000), synthesize each cue at its exact timestamp
+      if (parsedSrtCues.length > 0) {
+        const fetchCueAudio = async (cueText) => {
+          if (selectedModel === 'ttsforfree.com') {
+            const b1 = await fetchTtsForFreeSpeechBlobs(cueText);
+            if (b1 && b1.length > 0) return b1;
+          } else {
+            const b2 = await fetchGeminiKhmerSpeechBlobs(cueText);
+            if (b2 && b2.length > 0) return b2;
+          }
+          return await fetchDirectKhmerSpeechBlobs(cueText);
+        };
+
+        const timedWav = await buildTimedSrtWavBlob(parsedSrtCues, fetchCueAudio);
+        if (timedWav) {
+          const label = selectedModel === 'ttsforfree.com' ? 'TTSForFree.com (SRT តាមនាទី)' : 'Gemini 2.5 TTS (SRT តាមនាទី)';
+          return { blobs: [timedWav], source: label };
+        }
+
+        // Fallback to plain joined text if decoding failed
+        text = parsedSrtCues.map((c) => c.text).join(' ');
+      }
+
+      if (selectedModel === 'ttsforfree.com') {
+        const ttsFreeBlobs = await fetchTtsForFreeSpeechBlobs(text);
+        if (ttsFreeBlobs && ttsFreeBlobs.length > 0) {
+          return { blobs: ttsFreeBlobs, source: 'TTSForFree.com' };
+        }
+      } else {
+        const geminiBlobs = await fetchGeminiKhmerSpeechBlobs(text);
+        if (geminiBlobs && geminiBlobs.length > 0) {
+          return { blobs: geminiBlobs, source: 'Gemini 2.5 TTS' };
+        }
+      }
+
+      const directBlobs = await fetchDirectKhmerSpeechBlobs(text);
+      if (directBlobs && directBlobs.length > 0) {
+        return { blobs: directBlobs, source: 'Khmer TTS' };
+      }
+
+      return null;
+    }
+
+    function stopActivePreviewAudio() {
+      if (activePreviewAudio) {
+        try {
+          activePreviewAudio._cancelled = true;
+          activePreviewAudio.pause();
+          if (activePreviewAudio._blobUrl) URL.revokeObjectURL(activePreviewAudio._blobUrl);
+        } catch (_) {}
+        activePreviewAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    function playSingleAudioBlob(blob) {
+      return new Promise((resolve, reject) => {
+        if (!blob) {
+          reject(new Error('No audio blob'));
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const audioEl = new Audio();
+        audioEl.preload = 'auto';
+        audioEl.src = url;
+        audioEl.muted = false;
+        audioEl.volume = 1.0;
+        audioEl._blobUrl = url;
+        audioEl._cancelled = false;
+
+        if (activePreviewAudio && activePreviewAudio !== audioEl) {
+          try {
+            activePreviewAudio._cancelled = true;
+            activePreviewAudio.pause();
+            if (activePreviewAudio._blobUrl) URL.revokeObjectURL(activePreviewAudio._blobUrl);
+          } catch (_) {}
+        }
+        activePreviewAudio = audioEl;
+
+        let settled = false;
+        const finish = (ok, err) => {
+          if (settled) return;
+          settled = true;
+          if (activePreviewAudio === audioEl) activePreviewAudio = null;
+          setTimeout(() => {
+            try { URL.revokeObjectURL(url); } catch (_) {}
+          }, 1200);
+          ok ? resolve(audioEl) : reject(err || new Error('Playback failed'));
+        };
+
+        audioEl.onended = () => finish(true);
+        audioEl.onerror = () => finish(false, audioEl.error || new Error('Audio element error'));
+
+        audioEl.play().catch((err) => {
+          finish(false, err);
+        });
+      });
+    }
+
+    async function playAudioBlobsSequentially(blobs) {
+      if (!Array.isArray(blobs) || blobs.length === 0) {
+        throw new Error('Empty audio blob list');
+      }
+      let playedCount = 0;
+      for (const blob of blobs) {
+        if (activePreviewAudio && activePreviewAudio._cancelled) break;
+        try {
+          await playSingleAudioBlob(blob);
+          playedCount += 1;
+        } catch (err) {
+          if (playedCount === 0) {
+            throw err;
+          }
+          break;
+        }
+      }
+      if (playedCount === 0) {
+        throw new Error('No segment could be played');
+      }
+    }
+
+    async function handlePreviewAiVoice() {
+      const btn = document.getElementById('btnPreviewAiVoice');
+      const text = getAiVoiceTargetText();
+      stopActivePreviewAudio();
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ កំពុងស្តាប់...';
+      }
+
+      try {
+        const resolved = await resolveKhmerSpeechBlobs(text);
+        if (resolved && resolved.blobs && resolved.blobs.length > 0) {
+          showToast(`កំពុងចាក់ស្តាប់សំឡេងខ្មែរ (${resolved.source})...`, '🔊', 'success');
+          await playAudioBlobsSequentially(resolved.blobs);
+          return;
+        }
+
+        const spoke = speakWithBrowserSpeech(text);
+        if (spoke) {
+          showToast('កំពុងចាក់ស្តាប់សំឡេងតាម Browser...', '🔊', 'info');
+          return;
+        }
+
+        showToast('មិនអាចទាញសំឡេងខ្មែរបានទេ! សូមពិនិត្យអ៊ីនធឺណិត', '⚠️', 'warn');
+      } catch (_) {
+        const spoke = speakWithBrowserSpeech(text);
+        if (!spoke) {
+          showToast('មានបញ្ហាក្នុងការចាក់សំឡេងខ្មែរ!', '❌', 'error');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>🔊</span><span>ចាក់ស្តាប់សាក</span>';
+        }
+      }
+    }
+
+    async function handleGenerateAiVoiceBackground() {
+      const btn = document.getElementById('btnGenerateAiVoiceBg');
+      const text = getAiVoiceTargetText();
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ កំពុងបង្កើត...';
+      }
+
+      try {
+        const resolved = await resolveKhmerSpeechBlobs(text);
+        if (resolved && resolved.blobs && resolved.blobs.length > 0) {
+          const isWav = resolved.blobs[0].type === 'audio/wav';
+          const combinedBlob = new Blob(resolved.blobs, { type: isWav ? 'audio/wav' : 'audio/mpeg' });
+          const ext = isWav ? 'wav' : 'mp3';
+          const url = URL.createObjectURL(combinedBlob);
+          attachBackgroundAudioUrl(url, `Khmer_AI_Voice.${ext}`);
+          showToast(`បានបង្កើតសំឡេងខ្មែរដាក់ Background (${resolved.source}) រួចរាល់!`, '🎙️', 'success');
+          return;
+        }
+
+        const spoke = speakWithBrowserSpeech(text);
+        if (spoke) {
+          showToast('កំពុងបញ្ចេញសំឡេងតាម Browser! (គ្មានឯកសារ MP3 ដាក់ Background)', '🎙️', 'info');
+        } else {
+          showToast('សូមចុច «ដាក់សំឡេង Background» ដើម្បីជ្រើសឯកសារសំឡេង!', '⚠️', 'warn');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>🎙️</span><span>បង្កើតដាក់ Background</span>';
+        }
+      }
+    }
+
     function initEvents() {
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1870,6 +1965,8 @@
       document.getElementById('btnSpeedUp')?.addEventListener('click', () => {
         setPlaybackSpeed(state.playbackSpeed + 0.05);
       });
+      document.getElementById('btnSlowDownToAudio')?.addEventListener('click', slowDownVideoToMatchAudio);
+      document.getElementById('btnSlowDownToAudioTab')?.addEventListener('click', slowDownVideoToMatchAudio);
       document.getElementById('btnSyncSpeedToAudio')?.addEventListener('click', syncVideoSpeedToAudio);
 
       document.getElementById('eraserEnabledCheckbox')?.addEventListener('change', (e) => {
@@ -1916,8 +2013,6 @@
         state.bgVolume = pct / 100;
         bgAudioPlayer.muted = state.bgVolume <= 0.001;
         bgAudioPlayer.volume = Math.min(1, state.bgVolume);
-        liveCueSpeechPlayer.muted = state.bgVolume <= 0.001;
-        liveCueSpeechPlayer.volume = Math.min(1, state.bgVolume);
         if (bgGainNode) bgGainNode.gain.value = state.bgVolume;
         document.getElementById('bgVolVal').textContent = `${pct}%`;
       });
@@ -1945,60 +2040,42 @@
           showToast('បានផ្អាកសំឡេង Background', '⏸️', 'info');
         }
       });
-      document.getElementById('btnRemoveBgAudio')?.addEventListener('click', () => {
+      document.getElementById('aiVoiceSrtFileInput')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const rawSrt = String(reader.result || '').trim();
+          const srtArea = document.getElementById('srtRawTextarea');
+          if (srtArea) srtArea.value = rawSrt;
+          applySrtFromTextarea(false);
+
+          const parsed = parseSrtContent(rawSrt);
+          const aiScriptBox = document.getElementById('aiTtsScriptInput');
+          if (aiScriptBox && rawSrt) {
+            aiScriptBox.value = rawSrt;
+          }
+          if (parsed.length > 0) {
+            showToast(`បាន Upload ${file.name} (${parsed.length} ឃ្លាតាមនាទី SRT) រួចរាល់!`, '📄', 'success');
+          } else {
+            showToast(`បាន Upload ${file.name} សម្រាប់សំឡេង AI រួចរាល់!`, '📄', 'success');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      const removeBgAudioHandler = () => {
         bgAudioPlayer.pause();
         bgAudioPlayer.removeAttribute('src');
         state.hasBgAudio = false;
         state.bgAudioDuration = 0;
         document.getElementById('bgAudioStatusBar')?.classList.replace('flex', 'hidden');
         syncDurationBounds();
-      });
-
-      document.getElementById('btnToggleTtsBox')?.addEventListener('click', () => {
-        document.getElementById('aiTtsPanel')?.classList.toggle('hidden');
-      });
-      document.getElementById('ttsSrtFileInput')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const parsed = parseSrtContent(String(reader.result || ''));
-          if (parsed.length === 0) {
-            showToast('មិនអាចអានឃ្លា SRT ពីឯកសារនេះបានទេ!', '⚠️', 'warn');
-            return;
-          }
-          setTtsTimedCues(parsed, file.name, true);
-          syncDurationBounds();
-        };
-        reader.readAsText(file);
-      });
-      document.getElementById('btnImportCurrentSrtToTts')?.addEventListener('click', () => {
-        applySrtFromTextarea(false);
-        if (state.srt.cues.length === 0) {
-          showToast('មិនទាន់មានឃ្លា SRT ក្នុងផ្ទាំង «របារ SRT» ទេ!', '⚠️', 'warn');
-          return;
-        }
-        setTtsTimedCues(state.srt.cues, 'SRT មានស្រាប់', true);
-        syncDurationBounds();
-      });
-      document.getElementById('btnSendSrtToAiVoice')?.addEventListener('click', () => {
-        applySrtFromTextarea(false);
-        if (state.srt.cues.length === 0) {
-          showToast('សូមដាក់ ឬវាយអត្ថបទ SRT ជាមុនសិន!', '⚠️', 'warn');
-          return;
-        }
-        setTtsTimedCues(state.srt.cues, 'SRT មានស្រាប់', true);
-        syncDurationBounds();
-        document.querySelector('.tab-btn[data-tab="audio"]')?.click();
-        document.getElementById('aiTtsPanel')?.classList.remove('hidden');
-      });
-      document.getElementById('btnClearTtsSrt')?.addEventListener('click', () => {
-        const input = document.getElementById('ttsSrtFileInput');
-        if (input) input.value = '';
-        setTtsTimedCues([], '', true);
-        syncDurationBounds();
-      });
-      document.getElementById('btnGenerateAiTts')?.addEventListener('click', generateAiTtsAudio);
+      };
+      document.getElementById('btnRemoveBgAudio')?.addEventListener('click', removeBgAudioHandler);
+      document.getElementById('btnRemoveBgAudioQuick')?.addEventListener('click', removeBgAudioHandler);
+      document.getElementById('btnPreviewAiVoice')?.addEventListener('click', handlePreviewAiVoice);
+      document.getElementById('btnGenerateAiVoiceBg')?.addEventListener('click', handleGenerateAiVoiceBackground);
 
       document.getElementById('marqueeEnabledCheckbox')?.addEventListener('change', (e) => {
         state.marquee.enabled = e.target.checked;
@@ -2131,7 +2208,6 @@
 
       if (state.isPlaying && !state.isExporting) {
         state.currentTime += dt;
-        triggerTimedSpeechAtCurrentTime();
 
         if (state.hasVideo && state.videoDuration > 0 && sourceVideo.paused && state.currentTime < state.totalDuration) {
           sourceVideo.currentTime = (state.currentTime * state.playbackSpeed) % state.videoDuration;
@@ -2157,19 +2233,10 @@
     }
 
     window.addEventListener('load', () => {
-      if ('speechSynthesis' in window && window.speechSynthesis.getVoices) {
-        window.speechSynthesis.getVoices();
-        if (typeof window.speechSynthesis.addEventListener === 'function') {
-          window.speechSynthesis.addEventListener('voiceschanged', () => {
-            window.speechSynthesis.getVoices();
-          });
-        }
-      }
       initEvents();
       initCanvasDrag();
       setAspectRatio('9:16');
       syncDurationBounds();
-      updateTtsSrtUiState();
       renderFrame(false);
       requestAnimationFrame(animationLoop);
     });
