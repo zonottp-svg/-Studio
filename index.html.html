@@ -559,6 +559,21 @@
         </div>
       </div>
 
+      <div class="flex flex-col gap-1.5 rounded-xl border border-sky-500/30 bg-sky-950/20 p-2.5 text-[11px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold text-sky-200">🌐 កូដ Publish ថេរ (រក្សា PIN ថ្មី & API Keys ជាប់លើវេបសាយដែល Publish)៖</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btnCopyPublishBundleCode" type="button" class="rounded-lg border border-sky-400/40 bg-sky-500/20 px-2.5 py-1 font-bold text-sky-200 hover:bg-sky-500/30 cursor-pointer">
+              📋 ចម្លងកូដ Publish
+            </button>
+            <button id="btnApplyPublishBundleCode" type="button" class="rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-1 font-bold text-emerald-200 hover:bg-emerald-500/30 cursor-pointer">
+              ✅ ដាក់កូដចូល
+            </button>
+          </div>
+        </div>
+        <textarea id="masterPublishBundleTextarea" rows="2" placeholder="ចុច «ចម្លងកូដ Publish» ដើម្បីយកទៅបិទភ្ជាប់ក្នុងកូដ Publish (PUBLISHED_MASTER_API_CONFIG) ឬ Paste កូដចូលទីនេះដើម្បីអនុវត្ត..." class="w-full rounded-lg border border-slate-700 bg-slate-950/90 p-2 font-mono text-[11px] text-slate-200 placeholder-slate-500 focus:border-sky-500 focus:outline-none"></textarea>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-[11px] text-slate-300">
         <span>ចំនួន Key កំពុងដំណើរការ៖ <strong id="masterApiKeyCountBadge" class="text-emerald-300">0 Keys</strong></span>
         <span>បានប្រើប្រាស់សរុប៖ <strong id="masterApiUsageBadge" class="text-amber-300">0 ដង</strong></span>
@@ -663,21 +678,45 @@
     };
 
     const MASTER_API_STORAGE_KEY = 'khmer_video_studio_master_api_v1';
+    const PUBLISHED_MASTER_API_CONFIG = {
+      enabled: true,
+      keys: [],
+      pin: '1234'
+    };
 
     function loadMasterApiConfig() {
+      // Seed from published build configuration first so deployed sites keep PIN & keys
+      const pubEnabled = PUBLISHED_MASTER_API_CONFIG.enabled !== false;
+      const pubKeys = Array.isArray(PUBLISHED_MASTER_API_CONFIG.keys)
+        ? PUBLISHED_MASTER_API_CONFIG.keys.map((k) => String(k || '').trim()).filter(Boolean)
+        : [];
+      const pubPin = typeof PUBLISHED_MASTER_API_CONFIG.pin === 'string' && PUBLISHED_MASTER_API_CONFIG.pin.trim()
+        ? PUBLISHED_MASTER_API_CONFIG.pin.trim()
+        : '1234';
+
+      state.masterApi.enabled = pubEnabled;
+      state.masterApi.keys = pubKeys;
+      state.masterApi.pin = pubPin;
+
       try {
         const raw = localStorage.getItem(MASTER_API_STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          state.masterApi.enabled = parsed.enabled !== false;
-          state.masterApi.keys = Array.isArray(parsed.keys)
-            ? parsed.keys.map((k) => String(k || '').trim()).filter(Boolean)
-            : [];
-          state.masterApi.cursor = Number.isInteger(parsed.cursor) ? parsed.cursor : 0;
-          state.masterApi.usageCount = Number(parsed.usageCount) || 0;
-          if (typeof parsed.pin === 'string' && parsed.pin.trim()) {
-            state.masterApi.pin = parsed.pin.trim();
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (typeof parsed.enabled === 'boolean') {
+              state.masterApi.enabled = parsed.enabled;
+            }
+            if (Array.isArray(parsed.keys)) {
+              const localKeys = parsed.keys.map((k) => String(k || '').trim()).filter(Boolean);
+              if (localKeys.length > 0) {
+                state.masterApi.keys = localKeys;
+              }
+            }
+            state.masterApi.cursor = Number.isInteger(parsed.cursor) ? parsed.cursor : 0;
+            state.masterApi.usageCount = Number(parsed.usageCount) || 0;
+            if (typeof parsed.pin === 'string' && parsed.pin.trim()) {
+              state.masterApi.pin = parsed.pin.trim();
+            }
           }
         }
       } catch (_) {}
@@ -2930,6 +2969,57 @@
         });
         const ok = copyTextToClipboardFallback(payload);
         showToast(ok ? 'បានចម្លងកូដ API មេរួចរាល់!' : 'មិនអាចចម្លងកូដបានទេ!', ok ? '📋' : '⚠️', ok ? 'success' : 'warn');
+      });
+
+      document.getElementById('btnCopyPublishBundleCode')?.addEventListener('click', () => {
+        if (!state.masterApi.unlocked) return;
+        const rawLines = String(document.getElementById('masterApiKeysTextarea')?.value || '');
+        const currentKeys = rawLines.trim() ? parseMasterKeysFromTextarea(rawLines) : state.masterApi.keys;
+        const bundleSnippet = `const PUBLISHED_MASTER_API_CONFIG = ${JSON.stringify({
+          enabled: Boolean(document.getElementById('masterApiEnabledCheckbox')?.checked),
+          keys: currentKeys,
+          pin: String(state.masterApi.pin || '1234').trim()
+        }, null, 2)};`;
+        const box = document.getElementById('masterPublishBundleTextarea');
+        if (box) box.value = bundleSnippet;
+        const ok = copyTextToClipboardFallback(bundleSnippet);
+        showToast(
+          ok
+            ? 'បានចម្លងកូដ Publish (PIN & API Keys) រួចរាល់!'
+            : 'មិនអាចចម្លងកូដ Publish បានទេ!',
+          ok ? '📋' : '⚠️',
+          ok ? 'success' : 'warn'
+        );
+      });
+
+      document.getElementById('btnApplyPublishBundleCode')?.addEventListener('click', () => {
+        if (!state.masterApi.unlocked) return;
+        const box = document.getElementById('masterPublishBundleTextarea');
+        const rawInput = String(box?.value || '').trim();
+        if (!rawInput) {
+          showToast('សូម Paste កូដ Publish ឬ JSON ជាមុនសិន!', '⚠️', 'warn');
+          return;
+        }
+        try {
+          const cleaned = rawInput
+            .replace(/^const\s+PUBLISHED_MASTER_API_CONFIG\s*=\s*/i, '')
+            .replace(/;\s*$/, '');
+          const parsed = JSON.parse(cleaned);
+          if (typeof parsed.enabled === 'boolean') {
+            state.masterApi.enabled = parsed.enabled;
+          }
+          if (Array.isArray(parsed.keys)) {
+            state.masterApi.keys = parsed.keys.map((k) => String(k || '').trim()).filter(Boolean);
+            state.masterApi.cursor = 0;
+          }
+          if (typeof parsed.pin === 'string' && parsed.pin.trim().length >= 4) {
+            state.masterApi.pin = parsed.pin.trim();
+          }
+          saveMasterApiConfig();
+          showToast('បានដាក់កូដ Publish (PIN & API Keys) ចូលរួចរាល់!', '✅', 'success');
+        } catch (_) {
+          showToast('ទម្រង់កូដ Publish មិនត្រឹមត្រូវទេ!', '❌', 'error');
+        }
       });
     }
 
