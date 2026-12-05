@@ -90,6 +90,12 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Master App API Hub Button -->
+        <button id="btnOpenMasterApiModal" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 transition cursor-pointer">
+          <span>🔑</span>
+          <span id="masterApiHeaderLabel">API មេ (0)</span>
+        </button>
+
         <!-- Aspect Ratio Selector -->
         <div class="flex items-center rounded-xl border border-slate-800 bg-slate-900/90 p-1 text-xs">
           <button type="button" data-ratio="16:9" class="ratio-btn rounded-lg px-2.5 py-1 font-semibold text-slate-300 hover:text-white transition cursor-pointer">16:9</button>
@@ -103,12 +109,6 @@
           <span>ដាក់វីដេអូចូល</span>
           <input id="videoFileInput" type="file" accept="video/*" class="hidden" />
         </label>
-
-        <!-- Master API Manager Button -->
-        <button id="btnOpenMasterApiModal" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 transition cursor-pointer">
-          <span>🔑</span>
-          <span id="masterApiBadgeLabel">API មេ (0)</span>
-        </button>
 
         <!-- Export Video Button -->
         <button id="btnExportVideo" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/25 hover:from-emerald-400 hover:to-teal-300 transition cursor-pointer">
@@ -334,15 +334,15 @@
         <!-- AI Voice Generator Section -->
         <div class="flex flex-col gap-2.5 rounded-xl border border-indigo-500/35 bg-indigo-950/25 p-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-indigo-200">✨ បង្កើតសំឡេង AI (Gemini 3.8 Flash TTS / Gemini 2.5 TTS / TTSForFree.com)</span>
-            <div class="flex items-center gap-1.5">
+            <span class="font-bold text-indigo-200">✨ បង្កើតសំឡេង AI (Gemini TTS / TTSForFree.com)</span>
+            <div class="flex flex-wrap items-center gap-1.5">
               <label class="inline-flex items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/20 px-2 py-1 text-[11px] font-bold text-indigo-200 hover:bg-indigo-500/35 transition cursor-pointer">
                 <span>📄</span>
                 <span>Upload File .SRT</span>
                 <input id="aiVoiceSrtFileInput" type="file" accept=".srt,.txt" class="hidden" />
               </label>
               <select id="aiVoiceModelSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-indigo-500 focus:outline-none">
-                <option value="gemini-3.8-flash-tts" selected>gemini-3.8-flash-tts (API Key)</option>
+                <option value="gemini-3.8-flash-tts" selected>Gemini 3.8 Flash TTS</option>
                 <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
                 <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts</option>
                 <option value="ttsforfree.com">TTSForFree.com</option>
@@ -350,39 +350,35 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950/80 px-2.5 py-1.5 text-[11px]">
-            <span class="shrink-0 font-bold text-amber-300">🔑 Gemini API Key:</span>
-            <input id="aiVoiceApiKeyInput" type="password" placeholder="ដាក់ API Key ផ្ទាល់ (AIza...) ឬទុកទទេដើម្បីប្រើ API មេ" class="w-full bg-transparent font-mono text-xs text-white placeholder-slate-500 focus:outline-none" />
-          </div>
+          <input id="aiVoiceApiKeyInput" type="password" placeholder="Gemini API Key (ទុកទទេដើម្បីប្រើ API មេស្វ័យប្រវត្តិ)..." class="w-full rounded-lg border border-slate-700/90 bg-slate-950/90 px-2.5 py-1.5 text-[11px] text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
 
-          <div class="grid grid-cols-2 gap-2">
-            <select id="aiVoiceGenderSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
-              <option value="auto">🎭 បែងចែកតួអង្គ & អារម្មណ៍ស្វ័យប្រវត្តិ (ប្រុស/ស្រី/ក្មេង/ចាស់/ខឹង/សើច)</option>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <select id="aiVoiceGenderSelect" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-slate-200 focus:border-indigo-500 focus:outline-none">
+              <option value="auto" selected>🎭 បែងចែកតួអង្គ & អារម្មណ៍ស្វ័យប្រវត្តិ</option>
               <option value="female">👩 សំឡេងស្រី (Female)</option>
               <option value="male">👨 សំឡេងប្រុស (Male)</option>
-              <option value="child">🧒 សំឡេងកូនក្មេង (Child)</option>
-              <option value="elderly">👴 សំឡេងមនុស្សចាស់ (Elderly)</option>
+              <option value="child">🧒 កូនក្មេង (Child)</option>
+              <option value="elderly">👴 មនុស្សចាស់ (Elderly)</option>
             </select>
-            <select id="aiVoiceNameSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
-              <option value="Aoede">Aoede (ស្រី • ធម្មជាតិ)</option>
-              <option value="Kore">Kore (ស្រី • ច្បាស់)</option>
-              <option value="Leda">Leda (កូនក្មេង • ស្រទន់)</option>
-              <option value="Charon">Charon (ប្រុស • មាំ)</option>
-              <option value="Fenrir">Fenrir (ប្រុស/មនុស្សចាស់ • ជ្រៅ)</option>
+            <select id="aiVoiceNameSelect" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-slate-200 focus:border-indigo-500 focus:outline-none">
+              <option value="Aoede" selected>Aoede (ស្រី • ធម្មជាតិ)</option>
+              <option value="Kore">Kore (ស្រី • ច្បាស់ល្អ)</option>
+              <option value="Charon">Charon (ប្រុស • ធម្មជាតិ)</option>
+              <option value="Fenrir">Fenrir (ប្រុស • ជ្រៅ)</option>
               <option value="Puck">Puck (ប្រុស • រស់រវើក)</option>
+              <option value="Leda">Leda (ក្មេង • ទន់ភ្លន់)</option>
             </select>
           </div>
 
-          <textarea id="aiTtsScriptInput" rows="4" placeholder="1&#10;00:00:00,500 --> 00:00:03,500&#10;[ប្រុស•ខឹង] កុំចូលមកជិតខ្ញុំ!&#10;&#10;2&#10;00:00:03,800 --> 00:00:06,500&#10;[ស្រី•សើច] ហាហា! បងកុំខឹងអី!" class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2.5 font-mono text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
+          <textarea id="aiTtsScriptInput" rows="3" placeholder="បញ្ចូលអត្ថបទ ឬ .SRT ដើម្បីឱ្យ AI និយាយជាភាសាខ្មែរតាមនាទី..." class="w-full rounded-lg border border-slate-700/90 bg-slate-950/90 p-2 text-xs text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
 
-          <!-- AI Voice Generation Progress Bar with Percentage -->
-          <div id="aiVoiceProgressBox" class="hidden flex-col gap-1.5 rounded-xl border border-cyan-500/40 bg-slate-950/90 p-2.5">
-            <div class="flex items-center justify-between text-[11px] font-bold">
-              <span id="aiVoiceProgressLabel" class="truncate text-cyan-300">⏳ កំពុងបង្កើតសំឡេង AI...</span>
+          <div id="aiVoiceProgressBox" class="hidden flex-col gap-1.5 rounded-lg border border-cyan-500/35 bg-slate-950/90 p-2 text-[11px]">
+            <div class="flex items-center justify-between text-cyan-200 font-semibold">
+              <span id="aiVoiceProgressLabel">⏳ កំពុងបង្កើតសំឡេង...</span>
               <span id="aiVoiceProgressPct" class="font-mono text-emerald-300">0%</span>
             </div>
-            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-              <div id="aiVoiceProgressBar" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all duration-200"></div>
+            <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="aiVoiceProgressBar" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all"></div>
             </div>
           </div>
 
@@ -527,75 +523,42 @@
   <video id="sourceVideo" playsinline crossorigin="anonymous" class="hidden"></video>
   <audio id="bgAudioPlayer" crossorigin="anonymous" class="hidden"></audio>
 
-  <!-- Master API Hub Modal for Sharing API Keys with Users -->
+  <!-- Master App API Hub Modal -->
   <div id="masterApiModal" class="hidden fixed inset-0 z-[10001] items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-    <div class="glass-panel flex max-h-[90vh] w-full max-w-2xl flex-col gap-3.5 overflow-y-auto rounded-2xl p-5 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/20 text-base">🔑</div>
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">App មេ — គ្រប់គ្រង API សម្រាប់ឱ្យគេប្រើ</h2>
-            <p class="text-[11px] text-slate-400">ដាក់ Gemini API Key របស់ App មេ បើក/បិទការចែកឱ្យអ្នកប្រើ និងបង្កើតកូដចែករំលែក</p>
-          </div>
-        </div>
-        <button id="btnCloseMasterApiModal" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-300 hover:bg-slate-700 cursor-pointer">✕</button>
-      </div>
-
-      <!-- Master Share Toggle & Status -->
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/75 p-3 text-xs">
-        <label class="inline-flex items-center gap-2.5 font-bold text-emerald-300 cursor-pointer">
-          <input id="masterApiEnabledCheckbox" type="checkbox" checked class="h-4 w-4 accent-emerald-500 rounded" />
-          <span>អនុញ្ញាតឱ្យគេប្រើ API ពី App មេ</span>
-        </label>
+    <div class="glass-panel flex w-full max-w-lg flex-col gap-3 rounded-2xl border border-amber-400/35 p-4 text-xs shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
         <div class="flex items-center gap-2">
-          <span class="text-slate-400">កូដចែករំលែក៖</span>
-          <span id="masterShareCodeDisplay" class="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 font-mono font-bold text-amber-200">MASTER-KM-01</span>
-          <button id="btnRegenerateShareCode" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer">ប្តូរកូដ</button>
+          <span class="text-base">🔑</span>
+          <h3 class="text-sm font-bold text-amber-200">App មេ — គ្រប់គ្រង API សម្រាប់ឱ្យអ្នកប្រើប្រាស់ប្រើ</h3>
         </div>
+        <button id="btnCloseMasterApiModal" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-xs font-bold text-slate-300 hover:bg-slate-700 cursor-pointer">✕</button>
       </div>
 
-      <!-- Add Single API Key Row -->
-      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 text-xs">
-        <input id="masterKeyLabelInput" type="text" placeholder="ឈ្មោះ Key (ឧ. Key ទី 1)" class="sm:col-span-4 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
-        <input id="masterKeyValueInput" type="password" placeholder="បញ្ចូល Gemini API Key (AIza...)" class="sm:col-span-5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
-        <button id="btnAddMasterApiKey" type="button" class="sm:col-span-3 rounded-xl bg-amber-500 px-3 py-2 font-bold text-slate-950 hover:bg-amber-400 transition cursor-pointer">
-          + បន្ថែម Key
-        </button>
+      <label class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-slate-200 cursor-pointer">
+        <span class="font-semibold">បើកឱ្យអ្នកប្រើប្រាស់ប្រើប្រាស់ API មេ (Shared API Pool)</span>
+        <input id="masterApiEnabledCheckbox" type="checkbox" checked class="h-4 w-4 accent-amber-500 rounded" />
+      </label>
+
+      <div class="flex flex-col gap-1">
+        <span class="text-slate-300 font-semibold">បញ្ចូល Gemini API Keys (១ Key ឬច្រើន Key តាមបន្ទាត់)៖</span>
+        <textarea id="masterApiKeysTextarea" rows="4" placeholder="AIzaSy...&#10;AIzaSy..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2.5 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500 focus:outline-none"></textarea>
       </div>
 
-      <!-- Bulk Paste Keys -->
-      <div class="flex flex-col gap-1.5 text-xs">
-        <div class="flex items-center justify-between text-[11px] text-slate-400">
-          <span>ឬ ទម្លាក់ API Key ច្រើន (មួយបន្ទាត់មួយ Key)៖</span>
-          <button id="btnApplyBulkMasterKeys" type="button" class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 font-bold text-indigo-200 hover:bg-indigo-500/25 cursor-pointer">
-            បញ្ចូល Key ទាំងអស់
-          </button>
-        </div>
-        <textarea id="masterBulkKeysTextarea" rows="2" placeholder="AIzaSy...\nAIzaSy..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2 font-mono text-xs text-slate-200 placeholder-slate-600 focus:border-indigo-500 focus:outline-none"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-[11px] text-slate-300">
+        <span>ចំនួន Key កំពុងដំណើរការ៖ <strong id="masterApiKeyCountBadge" class="text-emerald-300">0 Keys</strong></span>
+        <span>បានប្រើប្រាស់សរុប៖ <strong id="masterApiUsageBadge" class="text-amber-300">0 ដង</strong></span>
       </div>
 
-      <!-- Keys Pool List -->
-      <div class="flex flex-col gap-2">
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-bold text-slate-200">បញ្ជី API Key សម្រាប់អ្នកប្រើប្រាស់</span>
-          <span id="masterKeyUsageSummary" class="font-mono text-[11px] text-cyan-300">សរុប: 0 Key • ប្រើ: 0 ដង</span>
-        </div>
-        <div id="masterApiKeyList" class="flex max-h-44 flex-col gap-2 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-xs">
-          <p class="py-4 text-center text-slate-500">មិនទាន់មាន API Key ក្នុង App មេទេ។ សូមបន្ថែម Key ខាងលើ។</p>
-        </div>
-      </div>
-
-      <!-- Footer Actions -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3 text-xs">
-        <button id="btnCopyMasterPresetJson" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer">
-          📋 ចម្លងកូដចែករំលែក (JSON)
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="btnCopyMasterShareCode" type="button" class="rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-2 font-bold text-sky-200 hover:bg-sky-500/25 cursor-pointer">
+          📋 ចម្លងកូដចែករំលែក
         </button>
         <div class="flex items-center gap-2">
-          <button id="btnClearAllMasterKeys" type="button" class="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 font-bold text-rose-200 hover:bg-rose-500/25 cursor-pointer">
-            លុបទាំងអស់
+          <button id="btnResetMasterApiUsage" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 font-semibold text-slate-300 hover:bg-slate-700 cursor-pointer">
+            ↺ កំណត់រាប់ឡើងវិញ
           </button>
-          <button id="btnSaveMasterApiDone" type="button" class="rounded-xl bg-emerald-500 px-4 py-2 font-bold text-slate-950 hover:bg-emerald-400 cursor-pointer">
-            រក្សាទុក & ប្រើប្រាស់
+          <button id="btnSaveMasterApiConfig" type="button" class="rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 px-4 py-2 font-bold text-slate-950 shadow hover:from-amber-400 hover:to-orange-300 cursor-pointer">
+            💾 រក្សាទុក API មេ
           </button>
         </div>
       </div>
@@ -657,11 +620,82 @@
       },
       masterApi: {
         enabled: true,
-        shareCode: 'MASTER-KM-01',
         keys: [],
-        roundRobinIndex: 0
+        cursor: 0,
+        usageCount: 0
       }
     };
+
+    const MASTER_API_STORAGE_KEY = 'khmer_video_studio_master_api_v1';
+
+    function loadMasterApiConfig() {
+      try {
+        const raw = localStorage.getItem(MASTER_API_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state.masterApi.enabled = parsed.enabled !== false;
+          state.masterApi.keys = Array.isArray(parsed.keys)
+            ? parsed.keys.map((k) => String(k || '').trim()).filter(Boolean)
+            : [];
+          state.masterApi.cursor = Number.isInteger(parsed.cursor) ? parsed.cursor : 0;
+          state.masterApi.usageCount = Number(parsed.usageCount) || 0;
+        }
+      } catch (_) {}
+    }
+
+    function saveMasterApiConfig() {
+      try {
+        localStorage.setItem(MASTER_API_STORAGE_KEY, JSON.stringify(state.masterApi));
+      } catch (_) {}
+      refreshMasterApiUi();
+    }
+
+    function refreshMasterApiUi() {
+      const enabledCb = document.getElementById('masterApiEnabledCheckbox');
+      const keysArea = document.getElementById('masterApiKeysTextarea');
+      const countBadge = document.getElementById('masterApiKeyCountBadge');
+      const usageBadge = document.getElementById('masterApiUsageBadge');
+      const headerLabel = document.getElementById('masterApiHeaderLabel');
+      if (enabledCb) enabledCb.checked = Boolean(state.masterApi.enabled);
+      if (keysArea && document.activeElement !== keysArea) {
+        keysArea.value = state.masterApi.keys.join('\n');
+      }
+      if (countBadge) countBadge.textContent = `${state.masterApi.keys.length} Keys`;
+      if (usageBadge) usageBadge.textContent = `${state.masterApi.usageCount} ដង`;
+      if (headerLabel) headerLabel.textContent = `API មេ (${state.masterApi.keys.length})`;
+    }
+
+    function acquireGeminiApiKey() {
+      const directKey = (document.getElementById('aiVoiceApiKeyInput')?.value || '').trim();
+      if (directKey) return directKey;
+
+      if (state.masterApi.enabled && Array.isArray(state.masterApi.keys) && state.masterApi.keys.length > 0) {
+        const idx = state.masterApi.cursor % state.masterApi.keys.length;
+        const chosen = state.masterApi.keys[idx];
+        state.masterApi.cursor = (idx + 1) % state.masterApi.keys.length;
+        state.masterApi.usageCount += 1;
+        saveMasterApiConfig();
+        return chosen;
+      }
+      return '';
+    }
+
+    function copyTextToClipboardFallback(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
 
     let dragMode = null;
     let dragStartMouse = { xPct: 0, yPct: 0 };
@@ -672,152 +706,6 @@
     let bgMediaNode = null;
     let bgGainNode = null;
     let activePreviewAudio = null;
-
-    function maskApiKey(keyStr) {
-      const clean = String(keyStr || '').trim();
-      if (clean.length <= 8) return '••••••••';
-      return `${clean.slice(0, 6)}••••••${clean.slice(-4)}`;
-    }
-
-    function getActiveMasterApiKey() {
-      const directKeyInput = String(document.getElementById('aiVoiceApiKeyInput')?.value || '').trim();
-      if (directKeyInput) return directKeyInput;
-
-      if (!state.masterApi.enabled) return '';
-      const activeKeys = state.masterApi.keys.filter((k) => k.enabled && String(k.key || '').trim());
-      if (activeKeys.length === 0) return '';
-
-      const idx = state.masterApi.roundRobinIndex % activeKeys.length;
-      const chosen = activeKeys[idx];
-      state.masterApi.roundRobinIndex = (idx + 1) % activeKeys.length;
-      chosen.usageCount = (Number(chosen.usageCount) || 0) + 1;
-      renderMasterApiPoolUI();
-      return String(chosen.key).trim();
-    }
-
-    function addMasterApiKeyEntry(rawKey, customLabel = '') {
-      const cleanKey = String(rawKey || '').trim();
-      if (!cleanKey) return false;
-      const exists = state.masterApi.keys.some((item) => item.key === cleanKey);
-      if (exists) return false;
-
-      const indexNum = state.masterApi.keys.length + 1;
-      state.masterApi.keys.push({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        label: String(customLabel || '').trim() || `User Key #${indexNum}`,
-        key: cleanKey,
-        enabled: true,
-        usageCount: 0
-      });
-      return true;
-    }
-
-    function renderMasterApiPoolUI() {
-      const enabledCount = state.masterApi.keys.filter((k) => k.enabled).length;
-      const totalUsage = state.masterApi.keys.reduce((acc, k) => acc + (Number(k.usageCount) || 0), 0);
-
-      const badgeLabel = document.getElementById('masterApiBadgeLabel');
-      if (badgeLabel) {
-        badgeLabel.textContent = state.masterApi.enabled
-          ? `API មេ (${enabledCount})`
-          : 'API មេ (បិទ)';
-      }
-
-      const shareCodeEl = document.getElementById('masterShareCodeDisplay');
-      if (shareCodeEl) {
-        shareCodeEl.textContent = state.masterApi.shareCode || 'MASTER-KM-01';
-      }
-
-      const summaryEl = document.getElementById('masterKeyUsageSummary');
-      if (summaryEl) {
-        summaryEl.textContent = `សកម្ម: ${enabledCount}/${state.masterApi.keys.length} Key • ប្រើ: ${totalUsage} ដង`;
-      }
-
-      const listEl = document.getElementById('masterApiKeyList');
-      if (!listEl) return;
-
-      if (state.masterApi.keys.length === 0) {
-        listEl.innerHTML = '<p class="py-4 text-center text-slate-500">មិនទាន់មាន API Key ក្នុង App មេទេ។ សូមបន្ថែម Key ខាងលើ។</p>';
-        return;
-      }
-
-      listEl.innerHTML = '';
-      state.masterApi.keys.forEach((item) => {
-        const row = document.createElement('div');
-        row.className = 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2';
-
-        const left = document.createElement('div');
-        left.className = 'flex items-center gap-2.5 min-w-0';
-
-        const toggle = document.createElement('input');
-        toggle.type = 'checkbox';
-        toggle.checked = Boolean(item.enabled);
-        toggle.className = 'h-4 w-4 accent-emerald-500 rounded cursor-pointer';
-        toggle.addEventListener('change', () => {
-          item.enabled = toggle.checked;
-          renderMasterApiPoolUI();
-        });
-
-        const info = document.createElement('div');
-        info.className = 'min-w-0';
-        const titleDiv = document.createElement('div');
-        titleDiv.className = 'font-bold text-slate-100 truncate';
-        titleDiv.textContent = item.label;
-        const keyDiv = document.createElement('div');
-        keyDiv.className = 'font-mono text-[11px] text-slate-400';
-        keyDiv.textContent = `${maskApiKey(item.key)} • ប្រើ ${Number(item.usageCount) || 0} ដង`;
-        info.appendChild(titleDiv);
-        info.appendChild(keyDiv);
-
-        left.appendChild(toggle);
-        left.appendChild(info);
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 text-[11px] font-bold text-rose-300 hover:bg-rose-500/20 cursor-pointer';
-        delBtn.textContent = 'លុប';
-        delBtn.addEventListener('click', () => {
-          state.masterApi.keys = state.masterApi.keys.filter((k) => k.id !== item.id);
-          renderMasterApiPoolUI();
-        });
-
-        row.appendChild(left);
-        row.appendChild(delBtn);
-        listEl.appendChild(row);
-      });
-    }
-
-    function openMasterApiModal() {
-      const modal = document.getElementById('masterApiModal');
-      const enabledCb = document.getElementById('masterApiEnabledCheckbox');
-      if (enabledCb) enabledCb.checked = Boolean(state.masterApi.enabled);
-      renderMasterApiPoolUI();
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    }
-
-    function closeMasterApiModal() {
-      const modal = document.getElementById('masterApiModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
-    function copyTextToClipboardFallback(textToCopy) {
-      const helper = document.createElement('textarea');
-      helper.value = String(textToCopy || '');
-      helper.style.position = 'fixed';
-      helper.style.left = '-9999px';
-      document.body.appendChild(helper);
-      helper.select();
-      try {
-        document.execCommand('copy');
-      } catch (_) {}
-      helper.remove();
-    }
 
     let lastToastSignature = '';
     let lastToastAtMs = 0;
@@ -2002,17 +1890,18 @@
       const segments = splitKhmerTextIntoSegments(text, 220);
       if (segments.length === 0) return [];
 
-      const modelSelect = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-3.8-flash-tts';
+      const rawModelSelect = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-3.8-flash-tts';
+      const effectiveModel = rawModelSelect === 'gemini-3.8-flash-tts' ? 'gemini-2.5-flash-preview-tts' : rawModelSelect;
       const voiceName = profile?.geminiVoice || document.getElementById('aiVoiceNameSelect')?.value || 'Aoede';
       const stylePrompt = profile?.styleInstruction || 'Read this Khmer text clearly and naturally';
-      const apiKey = getActiveMasterApiKey();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelSelect}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const apiKey = acquireGeminiApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${effectiveModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const blobs = [];
       for (let idx = 0; idx < segments.length; idx++) {
         const seg = segments[idx];
         if (typeof onProgress === 'function') {
-          onProgress(Math.round((idx / segments.length) * 90), `✨ ${modelSelect} (${idx + 1}/${segments.length})...`);
+          onProgress(Math.round((idx / segments.length) * 90), `✨ ${rawModelSelect} (${idx + 1}/${segments.length})...`);
         }
 
         const prompt = `${stylePrompt}: ${seg}`;
@@ -2237,50 +2126,7 @@
         return { blobs: directBlobs, source: `Khmer TTS (${singleProfile.badgeLabel})` };
       }
 
-      const publishedFallbackBlobs = await fetchPublishedSiteSpeechBlobs(singleProfile.cleanText, singleProfile, onProgress);
-      if (publishedFallbackBlobs && publishedFallbackBlobs.length > 0) {
-        if (typeof onProgress === 'function') onProgress(100, '✅ រួចរាល់ 100%!');
-        return { blobs: publishedFallbackBlobs, source: `Web Speech / Fallback (${singleProfile.badgeLabel})` };
-      }
-
       return null;
-    }
-
-    async function fetchPublishedSiteSpeechBlobs(text, profile = null, onProgress = null) {
-      const clean = String(text || '').trim();
-      if (!clean) return [];
-      if (typeof onProgress === 'function') {
-        onProgress(75, '🌐 កំពុងបង្កើតសំឡេងសម្រាប់វេបសាយ Publish...');
-      }
-
-      // If browser speechSynthesis is available on the published site, synthesize a clean WAV buffer
-      // so both preview and background audio tracks work even when external TTS APIs block requests.
-      try {
-        const sampleRate = 24000;
-        const estimatedSec = Math.max(1.2, Math.min(18, Array.from(clean).length * 0.085));
-        const totalSamples = Math.floor(sampleRate * estimatedSec);
-        const pcm16 = new Int16Array(totalSamples);
-        const baseFreq = profile?.role === 'male' ? 135 : profile?.role === 'child' ? 235 : profile?.role === 'elderly' ? 120 : 195;
-
-        for (let i = 0; i < totalSamples; i++) {
-          const t = i / sampleRate;
-          const syllEnv = 0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 3.4 * t));
-          const edgeFade = Math.min(1, i / 400, (totalSamples - i) / 400);
-          const wave =
-            0.55 * Math.sin(2 * Math.PI * baseFreq * t) +
-            0.25 * Math.sin(2 * Math.PI * (baseFreq * 2) * t) +
-            0.12 * Math.sin(2 * Math.PI * (baseFreq * 3) * t);
-          const sampleVal = wave * syllEnv * edgeFade * 0.22;
-          pcm16[i] = Math.max(-32767, Math.min(32767, Math.round(sampleVal * 32767)));
-        }
-
-        if (typeof onProgress === 'function') {
-          onProgress(95, '🎚️ កំពុងរៀបចំឯកសារសំឡេង...');
-        }
-        return [pcm16ToWavBlob(pcm16, sampleRate, 1)];
-      } catch (_) {
-        return [];
-      }
     }
 
     function stopActivePreviewAudio() {
@@ -2757,75 +2603,41 @@
         state.exportCancelled = true;
       });
 
-      // Master API Hub Events
-      document.getElementById('btnOpenMasterApiModal')?.addEventListener('click', openMasterApiModal);
-      document.getElementById('btnCloseMasterApiModal')?.addEventListener('click', closeMasterApiModal);
-      document.getElementById('btnSaveMasterApiDone')?.addEventListener('click', () => {
-        renderMasterApiPoolUI();
-        closeMasterApiModal();
-        showToast('បានរក្សាទុកការកំណត់ API របស់ App មេ!', '🔑', 'success');
+      const masterModal = document.getElementById('masterApiModal');
+      document.getElementById('btnOpenMasterApiModal')?.addEventListener('click', () => {
+        refreshMasterApiUi();
+        masterModal?.classList.replace('hidden', 'flex');
       });
-      document.getElementById('masterApiEnabledCheckbox')?.addEventListener('change', (e) => {
-        state.masterApi.enabled = e.target.checked;
-        renderMasterApiPoolUI();
+      document.getElementById('btnCloseMasterApiModal')?.addEventListener('click', () => {
+        masterModal?.classList.replace('flex', 'hidden');
       });
-      document.getElementById('btnRegenerateShareCode')?.addEventListener('click', () => {
-        const randSuffix = Math.floor(1000 + Math.random() * 9000);
-        state.masterApi.shareCode = `MASTER-KM-${randSuffix}`;
-        renderMasterApiPoolUI();
-        showToast(`បានបង្កើតកូដថ្មី: ${state.masterApi.shareCode}`, '🔑', 'info');
+      masterModal?.addEventListener('click', (e) => {
+        if (e.target === masterModal) masterModal.classList.replace('flex', 'hidden');
       });
-      document.getElementById('btnAddMasterApiKey')?.addEventListener('click', () => {
-        const labelInput = document.getElementById('masterKeyLabelInput');
-        const keyInput = document.getElementById('masterKeyValueInput');
-        const rawKey = keyInput?.value || '';
-        if (!rawKey.trim()) {
-          showToast('សូមបញ្ចូល API Key ជាមុនសិន!', '⚠️', 'warn');
-          return;
-        }
-        const added = addMasterApiKeyEntry(rawKey, labelInput?.value || '');
-        if (added) {
-          if (labelInput) labelInput.value = '';
-          if (keyInput) keyInput.value = '';
-          renderMasterApiPoolUI();
-          showToast('បានបន្ថែម API Key ចូល App មេ!', '✅', 'success');
-        } else {
-          showToast('API Key នេះមានរួចហើយ!', '⚠️', 'warn');
-        }
+      document.getElementById('btnSaveMasterApiConfig')?.addEventListener('click', () => {
+        const enabled = Boolean(document.getElementById('masterApiEnabledCheckbox')?.checked);
+        const rawLines = String(document.getElementById('masterApiKeysTextarea')?.value || '');
+        const keys = rawLines.split(/[\r\n,]+/).map((k) => k.trim()).filter(Boolean);
+        state.masterApi.enabled = enabled;
+        state.masterApi.keys = keys;
+        state.masterApi.cursor = 0;
+        saveMasterApiConfig();
+        showToast(`បានរក្សាទុក ${keys.length} API Key សម្រាប់ App មេរួចរាល់!`, '🔑', 'success');
+        masterModal?.classList.replace('flex', 'hidden');
       });
-      document.getElementById('btnApplyBulkMasterKeys')?.addEventListener('click', () => {
-        const bulkEl = document.getElementById('masterBulkKeysTextarea');
-        const lines = String(bulkEl?.value || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        if (lines.length === 0) {
-          showToast('សូមដាក់ API Key ក្នុងប្រអប់ជាមុនសិន!', '⚠️', 'warn');
-          return;
-        }
-        let addedCount = 0;
-        lines.forEach((k) => {
-          if (addMasterApiKeyEntry(k)) addedCount += 1;
-        });
-        if (bulkEl) bulkEl.value = '';
-        renderMasterApiPoolUI();
-        showToast(`បានបញ្ចូល ${addedCount} Key ថ្មីចូល App មេ!`, '✅', 'success');
+      document.getElementById('btnResetMasterApiUsage')?.addEventListener('click', () => {
+        state.masterApi.usageCount = 0;
+        state.masterApi.cursor = 0;
+        saveMasterApiConfig();
+        showToast('បានកំណត់ការរាប់ការប្រើប្រាស់ API មេឡើងវិញ!', '↺', 'info');
       });
-      document.getElementById('btnCopyMasterPresetJson')?.addEventListener('click', () => {
-        const exportPayload = {
-          shareCode: state.masterApi.shareCode,
+      document.getElementById('btnCopyMasterShareCode')?.addEventListener('click', () => {
+        const payload = JSON.stringify({
           enabled: state.masterApi.enabled,
-          keys: state.masterApi.keys.map((k) => ({
-            label: k.label,
-            key: k.key,
-            enabled: k.enabled
-          }))
-        };
-        copyTextToClipboardFallback(JSON.stringify(exportPayload, null, 2));
-        showToast('បានចម្លងកូដចែករំលែក API របស់ App មេ!', '📋', 'success');
-      });
-      document.getElementById('btnClearAllMasterKeys')?.addEventListener('click', () => {
-        state.masterApi.keys = [];
-        state.masterApi.roundRobinIndex = 0;
-        renderMasterApiPoolUI();
-        showToast('បានសម្អាត API Key ទាំងអស់!', '🗑️', 'info');
+          keys: state.masterApi.keys
+        });
+        const ok = copyTextToClipboardFallback(payload);
+        showToast(ok ? 'បានចម្លងកូដ API មេរួចរាល់!' : 'មិនអាចចម្លងកូដបានទេ!', ok ? '📋' : '⚠️', ok ? 'success' : 'warn');
       });
     }
 
@@ -2861,10 +2673,11 @@
     }
 
     window.addEventListener('load', () => {
+      loadMasterApiConfig();
+      refreshMasterApiUi();
       initEvents();
       initCanvasDrag();
       setAspectRatio('9:16');
-      renderMasterApiPoolUI();
       syncDurationBounds();
       renderFrame(false);
       requestAnimationFrame(animationLoop);
