@@ -540,8 +540,23 @@
       </label>
 
       <div class="flex flex-col gap-1">
-        <span class="text-slate-300 font-semibold">បញ្ចូល Gemini API Keys (១ Key ឬច្រើន Key តាមបន្ទាត់)៖</span>
-        <textarea id="masterApiKeysTextarea" rows="4" placeholder="AIzaSy...&#10;AIzaSy..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2.5 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500 focus:outline-none"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-300 font-semibold">បញ្ចូល Gemini API Keys (១ Key ឬច្រើន Key តាមបន្ទាត់)៖</span>
+          <button id="btnToggleRevealMasterKeys" type="button" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-slate-700 cursor-pointer">
+            👁️ បង្ហាញ/លាក់ **********
+          </button>
+        </div>
+        <textarea id="masterApiKeysTextarea" rows="4" placeholder="**********&#10;**********" class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2.5 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500 focus:outline-none"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px]">
+        <span class="text-slate-300 font-semibold">ប្តូរលេខកូដ PIN អ្នកគ្រប់គ្រង (បច្ចុប្បន្ន៖ <strong id="masterCurrentPinBadge" class="font-mono text-amber-300">1234</strong>)៖</span>
+        <div class="flex items-center gap-2">
+          <input id="masterNewPinInput" type="password" inputmode="numeric" maxlength="16" placeholder="PIN ថ្មី (ឧ. 5678)..." class="w-36 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+          <button id="btnChangeMasterPin" type="button" class="rounded-lg border border-amber-400/40 bg-amber-500/20 px-2.5 py-1 font-bold text-amber-200 hover:bg-amber-500/30 cursor-pointer">
+            🔐 ប្តូរលេខកូដ
+          </button>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-[11px] text-slate-300">
@@ -561,6 +576,25 @@
             💾 រក្សាទុក API មេ
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Master App PIN Unlock Modal -->
+  <div id="masterPinModal" class="hidden fixed inset-0 z-[10002] items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm">
+    <div class="glass-panel flex w-full max-w-sm flex-col gap-3 rounded-2xl border border-amber-400/45 p-4 text-xs shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div class="flex items-center gap-2">
+          <span>🔒</span>
+          <h3 class="text-sm font-bold text-amber-200">ដោះសោ API មេ (Admin PIN)</h3>
+        </div>
+        <button id="btnCloseMasterPinModal" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-xs font-bold text-slate-300 hover:bg-slate-700 cursor-pointer">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-300">បញ្ចូលលេខសម្ងាត់ PIN របស់អ្នកគ្រប់គ្រង (PIN ដើម៖ <strong class="text-amber-300">1234</strong>)៖</p>
+      <input id="masterPinInput" type="password" inputmode="numeric" maxlength="16" placeholder="បញ្ចូល PIN (ឧ. 1234)..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-3 py-2 text-center font-mono text-sm tracking-widest text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnCancelMasterPin" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-slate-300 hover:bg-slate-700 cursor-pointer">បោះបង់</button>
+        <button id="btnConfirmMasterPin" type="button" class="rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 px-4 py-1.5 font-bold text-slate-950 shadow hover:from-amber-400 hover:to-orange-300 cursor-pointer">🔓 ដោះសោ</button>
       </div>
     </div>
   </div>
@@ -622,7 +656,9 @@
         enabled: true,
         keys: [],
         cursor: 0,
-        usageCount: 0
+        usageCount: 0,
+        pin: '1234',
+        unlocked: false
       }
     };
 
@@ -640,13 +676,24 @@
             : [];
           state.masterApi.cursor = Number.isInteger(parsed.cursor) ? parsed.cursor : 0;
           state.masterApi.usageCount = Number(parsed.usageCount) || 0;
+          if (typeof parsed.pin === 'string' && parsed.pin.trim()) {
+            state.masterApi.pin = parsed.pin.trim();
+          }
         }
       } catch (_) {}
+      state.masterApi.unlocked = false;
     }
 
     function saveMasterApiConfig() {
       try {
-        localStorage.setItem(MASTER_API_STORAGE_KEY, JSON.stringify(state.masterApi));
+        const toSave = {
+          enabled: state.masterApi.enabled,
+          keys: state.masterApi.keys,
+          cursor: state.masterApi.cursor,
+          usageCount: state.masterApi.usageCount,
+          pin: state.masterApi.pin || '1234'
+        };
+        localStorage.setItem(MASTER_API_STORAGE_KEY, JSON.stringify(toSave));
       } catch (_) {}
       refreshMasterApiUi();
     }
@@ -659,11 +706,60 @@
       const headerLabel = document.getElementById('masterApiHeaderLabel');
       if (enabledCb) enabledCb.checked = Boolean(state.masterApi.enabled);
       if (keysArea && document.activeElement !== keysArea) {
-        keysArea.value = state.masterApi.keys.join('\n');
+        keysArea.value = state.masterApi.unlocked ? state.masterApi.keys.join('\n') : '';
       }
       if (countBadge) countBadge.textContent = `${state.masterApi.keys.length} Keys`;
       if (usageBadge) usageBadge.textContent = `${state.masterApi.usageCount} ដង`;
       if (headerLabel) headerLabel.textContent = `API មេ (${state.masterApi.keys.length})`;
+    }
+
+    function promptMasterApiPin() {
+      if (state.masterApi.unlocked) {
+        refreshMasterApiUi();
+        document.getElementById('masterApiModal')?.classList.replace('hidden', 'flex');
+        return;
+      }
+      const pinModal = document.getElementById('masterPinModal');
+      const pinInput = document.getElementById('masterPinInput');
+      if (pinModal) {
+        pinModal.classList.replace('hidden', 'flex');
+        if (pinInput) {
+          pinInput.value = '';
+          setTimeout(() => pinInput.focus(), 50);
+        }
+        return;
+      }
+      const expectedPin = String(state.masterApi.pin || '1234').trim();
+      const entered = window.prompt('🔒 សូមបញ្ចូលលេខសម្ងាត់ PIN អ្នកគ្រប់គ្រង API មេ (Default: 1234):', '');
+      if (entered === null) {
+        showToast('បានបោះបង់ការចូលមើល API មេ!', '🔒', 'info');
+        return;
+      }
+      if (String(entered).trim() === expectedPin) {
+        state.masterApi.unlocked = true;
+        refreshMasterApiUi();
+        document.getElementById('masterApiModal')?.classList.replace('hidden', 'flex');
+        showToast('បានដោះសោ API មេដោយជោគជ័យ!', '🔓', 'success');
+      } else {
+        showToast('លេខសម្ងាត់ PIN មិនត្រឹមត្រូវទេ!', '🚫', 'error');
+      }
+    }
+
+    function submitMasterPinUnlock() {
+      const pinModal = document.getElementById('masterPinModal');
+      const pinInput = document.getElementById('masterPinInput');
+      const expectedPin = String(state.masterApi.pin || '1234').trim();
+      const entered = String(pinInput?.value || '').trim();
+      if (entered === expectedPin) {
+        state.masterApi.unlocked = true;
+        pinModal?.classList.replace('flex', 'hidden');
+        refreshMasterApiUi();
+        document.getElementById('masterApiModal')?.classList.replace('hidden', 'flex');
+        showToast('បានដោះសោ API មេដោយជោគជ័យ!', '🔓', 'success');
+      } else {
+        showToast('លេខសម្ងាត់ PIN មិនត្រឹមត្រូវទេ! (PIN ដើម: 1234)', '🚫', 'error');
+        pinInput?.focus();
+      }
     }
 
     function acquireGeminiApiKey() {
@@ -706,6 +802,8 @@
     let bgMediaNode = null;
     let bgGainNode = null;
     let activePreviewAudio = null;
+    let revealMasterKeysPlaintext = false;
+    let masterMaskedDraftMap = new Map();
 
     let lastToastSignature = '';
     let lastToastAtMs = 0;
@@ -906,24 +1004,21 @@
       } else if (emotion === 'sad') {
         pitchSemitones -= 0.4;
         rateMultiplier = 0.96;
-        styleInstruction += ' with a soft, emotional tone';
+        styleInstruction += ' with a soft, sympathetic tone';
       }
 
       const roleLabelMap = {
-        male: 'ប្រុស',
         female: 'ស្រី',
+        male: 'ប្រុស',
         child: 'កូនក្មេង',
         elderly: 'មនុស្សចាស់'
       };
       const emotionLabelMap = {
         angry: 'ខឹង',
         laughing: 'សើច',
-        sad: 'យំ/សោកសៅ',
+        sad: 'សោកសៅ',
         normal: 'ធម្មតា'
       };
-
-      const roleLabel = roleLabelMap[role] || role;
-      const emotionLabel = emotionLabelMap[emotion] || emotion;
 
       return {
         role,
@@ -933,82 +1028,197 @@
         styleInstruction,
         pitchSemitones,
         rateMultiplier,
-        badgeLabel: `${roleLabel}•${emotionLabel}`
+        badgeLabel: `${roleLabelMap[role] || role}•${emotionLabelMap[emotion] || emotion}`
       };
     }
 
-    // Apply gentle pitch/tempo adjustment & short edge fade so speech sounds smooth and clean
     function applyCharacterDSP(samples, pitchSemitones = 0, rateMultiplier = 1.0, emotion = 'normal') {
-      if (!samples || samples.length === 0) return samples;
-      const pitchFactor = Math.pow(2, pitchSemitones / 12);
-      const step = pitchFactor * rateMultiplier;
-      let processed;
-
-      if (Math.abs(step - 1.0) < 0.015) {
-        processed = new Float32Array(samples);
-      } else {
-        const outLen = Math.max(1, Math.floor(samples.length / step));
-        processed = new Float32Array(outLen);
-        for (let i = 0; i < outLen; i++) {
-          const srcPos = i * step;
-          const idx0 = Math.floor(srcPos);
-          const idx1 = Math.min(samples.length - 1, idx0 + 1);
-          const frac = srcPos - idx0;
-          processed[i] = samples[idx0] * (1 - frac) + samples[idx1] * frac;
-        }
+      if (!(samples instanceof Float32Array) || samples.length === 0) {
+        return new Float32Array(0);
       }
 
-      const gainBoost = emotion === 'angry' ? 1.08 : (emotion === 'sad' ? 0.94 : 1.0);
-      const fadeSamples = Math.min(240, Math.floor(processed.length * 0.05));
+      const safeRate = Math.max(0.85, Math.min(1.15, Number(rateMultiplier) || 1.0));
+      const pitchShift = Math.pow(2, (Number(pitchSemitones) || 0) / 12);
+      const effectiveStep = Math.max(0.75, Math.min(1.3, safeRate / pitchShift));
 
-      for (let i = 0; i < processed.length; i++) {
-        let env = gainBoost;
-        if (fadeSamples > 0) {
-          if (i < fadeSamples) {
-            env *= i / fadeSamples;
-          } else if (i >= processed.length - fadeSamples) {
-            env *= (processed.length - i) / fadeSamples;
-          }
+      const outLen = Math.max(1, Math.floor(samples.length / effectiveStep));
+      const output = new Float32Array(outLen);
+
+      for (let i = 0; i < outLen; i++) {
+        const srcPos = i * effectiveStep;
+        const idx0 = Math.min(samples.length - 1, Math.floor(srcPos));
+        const idx1 = Math.min(samples.length - 1, idx0 + 1);
+        const frac = srcPos - idx0;
+        let val = samples[idx0] * (1 - frac) + samples[idx1] * frac;
+
+        if (emotion === 'angry') {
+          val = Math.tanh(val * 1.15);
+        } else if (emotion === 'laughing') {
+          val *= 1.03;
+        } else if (emotion === 'sad') {
+          val *= 0.95;
         }
-        processed[i] = Math.max(-1, Math.min(1, processed[i] * env));
+
+        output[i] = Math.max(-1, Math.min(1, val));
       }
 
-      return processed;
+      // Smooth fade-in and fade-out edges to prevent clicks or pops
+      const fadeSamples = Math.min(240, Math.floor(output.length / 6));
+      for (let i = 0; i < fadeSamples; i++) {
+        const g = i / fadeSamples;
+        output[i] *= g;
+        output[output.length - 1 - i] *= g;
+      }
+
+      return output;
     }
 
-    function attachBackgroundAudioUrl(url, fileName = 'Background Audio', autoSlowDownVideo = false) {
+    function attachBackgroundAudioUrl(url, fileName = 'Background_Audio.wav', autoSlowVideo = false) {
       if (!url) return;
       bgAudioPlayer.src = url;
-      bgAudioPlayer.muted = false;
-      bgAudioPlayer.volume = Math.min(1, Math.max(0.8, state.bgVolume));
+      bgAudioPlayer.muted = state.bgVolume <= 0.001;
+      bgAudioPlayer.volume = Math.min(1, state.bgVolume);
       bgAudioPlayer.onloadedmetadata = () => {
         state.hasBgAudio = true;
         state.bgAudioDuration = bgAudioPlayer.duration || 0;
         const bar = document.getElementById('bgAudioStatusBar');
         const label = document.getElementById('bgAudioFileName');
-        if (bar) bar.classList.replace('hidden', 'flex');
-        if (label) label.textContent = `🎵 ${fileName} (${formatTimeClock(state.bgAudioDuration)})`;
+        if (bar) {
+          bar.classList.remove('hidden');
+          bar.classList.add('flex');
+        }
+        if (label) {
+          label.textContent = `${fileName} (${state.bgAudioDuration.toFixed(1)}s)`;
+        }
         syncDurationBounds();
-        if (autoSlowDownVideo && state.hasVideo && state.videoDuration > 0 && state.bgAudioDuration > state.videoDuration) {
+        if (autoSlowVideo && state.hasVideo) {
           slowDownVideoToMatchAudio();
         }
+        renderFrame(false);
       };
-      bgAudioPlayer.load();
     }
 
-    function applySrtFromTextarea(notify = false) {
-      const textarea = document.getElementById('srtRawTextarea');
-      const rawText = textarea ? textarea.value : '';
-      const parsed = parseSrtContent(rawText);
-      state.srt.cues = parsed;
-      const srtCountBadge = document.getElementById('srtCueCountBadge');
-      if (srtCountBadge) {
-        srtCountBadge.textContent = `${state.srt.cues.length} ឃ្លា SRT`;
+    function applySrtFromTextarea(showNotice = false) {
+      const raw = document.getElementById('srtRawTextarea')?.value || '';
+      const cues = parseSrtContent(raw);
+      state.srt.cues = cues;
+
+      const badge = document.getElementById('srtCueCountBadge');
+      if (badge) {
+        badge.textContent = `${cues.length} ឃ្លា SRT`;
       }
+
       syncDurationBounds();
       renderFrame(false);
-      if (notify && parsed.length > 0) {
-        showToast(`បានអាន ${parsed.length} ឃ្លា SRT រួចរាល់!`, '💬', 'success');
+      if (showNotice) {
+        showToast(`បានផ្ទុក ${cues.length} ឃ្លា SRT រួចរាល់!`, '💬', 'success');
+      }
+    }
+
+    function refreshMasterApiUi() {
+      const enabledCb = document.getElementById('masterApiEnabledCheckbox');
+      const keysArea = document.getElementById('masterApiKeysTextarea');
+      const countBadge = document.getElementById('masterApiKeyCountBadge');
+      const usageBadge = document.getElementById('masterApiUsageBadge');
+      const headerLabel = document.getElementById('masterApiHeaderLabel');
+      const currentPinBadge = document.getElementById('masterCurrentPinBadge');
+      const toggleRevealBtn = document.getElementById('btnToggleRevealMasterKeys');
+      if (enabledCb) enabledCb.checked = Boolean(state.masterApi.enabled);
+      if (keysArea && document.activeElement !== keysArea) {
+        if (!state.masterApi.unlocked) {
+          keysArea.value = '';
+        } else if (revealMasterKeysPlaintext) {
+          keysArea.value = state.masterApi.keys.join('\n');
+        } else {
+          masterMaskedDraftMap = new Map();
+          keysArea.value = state.masterApi.keys.map((k, idx) => {
+            const stars = '*'.repeat(Math.max(8, String(k || '').length));
+            masterMaskedDraftMap.set(stars, String(k || ''));
+            return `${stars} #${idx + 1}`;
+          }).join('\n');
+        }
+      }
+      if (toggleRevealBtn) {
+        toggleRevealBtn.textContent = revealMasterKeysPlaintext
+          ? '🙈 លាក់ជា **********'
+          : '👁️ បង្ហាញ Key ពិត';
+      }
+      if (currentPinBadge) currentPinBadge.textContent = state.masterApi.pin || '1234';
+      if (countBadge) countBadge.textContent = `${state.masterApi.keys.length} Keys`;
+      if (usageBadge) usageBadge.textContent = `${state.masterApi.usageCount} ដង`;
+      if (headerLabel) headerLabel.textContent = `API មេ (${state.masterApi.keys.length})`;
+    }
+
+    function parseMasterKeysFromTextarea(rawLines) {
+      const lines = String(rawLines || '').split(/[\r\n,]+/);
+      const parsed = [];
+      lines.forEach((line, idx) => {
+        const trimmed = String(line || '').trim();
+        if (!trimmed) return;
+        const withoutTag = trimmed.replace(/\s+#\d+$/, '').trim();
+        if (/^\*+$/.test(withoutTag)) {
+          if (masterMaskedDraftMap.has(withoutTag)) {
+            const realVal = masterMaskedDraftMap.get(withoutTag);
+            if (realVal) parsed.push(realVal);
+          } else if (state.masterApi.keys[idx]) {
+            parsed.push(state.masterApi.keys[idx]);
+          }
+          return;
+        }
+        parsed.push(withoutTag);
+      });
+      return parsed.filter(Boolean);
+    }
+
+    function promptMasterApiPin() {
+      if (state.masterApi.unlocked) {
+        revealMasterKeysPlaintext = false;
+        refreshMasterApiUi();
+        document.getElementById('masterApiModal')?.classList.replace('hidden', 'flex');
+        return;
+      }
+      const pinModal = document.getElementById('masterPinModal');
+      const pinInput = document.getElementById('masterPinInput');
+      if (pinModal) {
+        pinModal.classList.replace('hidden', 'flex');
+        if (pinInput) {
+          pinInput.value = '';
+          setTimeout(() => pinInput.focus(), 50);
+        }
+        return;
+      }
+      const expectedPin = String(state.masterApi.pin || '1234').trim();
+      const entered = window.prompt('🔒 សូមបញ្ចូលលេខសម្ងាត់ PIN អ្នកគ្រប់គ្រង API មេ (Default: 1234):', '');
+      if (entered === null) {
+        showToast('បានបោះបង់ការចូលមើល API មេ!', '🔒', 'info');
+        return;
+      }
+      if (String(entered).trim() === expectedPin) {
+        state.masterApi.unlocked = true;
+        revealMasterKeysPlaintext = false;
+        refreshMasterApiUi();
+        document.getElementById('masterApiModal')?.classList.replace('hidden', 'flex');
+        showToast('បានដោះសោ API មេដោយជោគជ័យ!', '🔓', 'success');
+      } else {
+        showToast('លេខសម្ងាត់ PIN មិនត្រឹមត្រូវទេ!', '🚫', 'error');
+      }
+    }
+
+    function submitMasterPinUnlock() {
+      const pinModal = document.getElementById('masterPinModal');
+      const pinInput = document.getElementById('masterPinInput');
+      const expectedPin = String(state.masterApi.pin || '1234').trim();
+      const entered = String(pinInput?.value || '').trim();
+      if (entered === expectedPin) {
+        state.masterApi.unlocked = true;
+        revealMasterKeysPlaintext = false;
+        pinModal?.classList.replace('flex', 'hidden');
+        refreshMasterApiUi();
+        document.getElementById('masterApiModal')?.classList.replace('hidden', 'flex');
+        showToast('បានដោះសោ API មេដោយជោគជ័យ!', '🔓', 'success');
+      } else {
+        showToast('លេខសម្ងាត់ PIN មិនត្រឹមត្រូវទេ! (PIN ដើម: 1234)', '🚫', 'error');
+        pinInput?.focus();
       }
     }
 
@@ -2604,17 +2814,98 @@
       });
 
       const masterModal = document.getElementById('masterApiModal');
+      const pinModal = document.getElementById('masterPinModal');
       document.getElementById('btnOpenMasterApiModal')?.addEventListener('click', () => {
-        refreshMasterApiUi();
-        masterModal?.classList.replace('hidden', 'flex');
+        promptMasterApiPin();
+      });
+      document.getElementById('btnCloseMasterPinModal')?.addEventListener('click', () => {
+        pinModal?.classList.replace('flex', 'hidden');
+      });
+      document.getElementById('btnCancelMasterPin')?.addEventListener('click', () => {
+        pinModal?.classList.replace('flex', 'hidden');
+      });
+      document.getElementById('btnConfirmMasterPin')?.addEventListener('click', submitMasterPinUnlock);
+      document.getElementById('masterPinInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitMasterPinUnlock();
+        }
+      });
+      pinModal?.addEventListener('click', (e) => {
+        if (e.target === pinModal) {
+          pinModal.classList.replace('flex', 'hidden');
+        }
       });
       document.getElementById('btnCloseMasterApiModal')?.addEventListener('click', () => {
+        state.masterApi.unlocked = false;
+        revealMasterKeysPlaintext = false;
         masterModal?.classList.replace('flex', 'hidden');
       });
       masterModal?.addEventListener('click', (e) => {
-        if (e.target === masterModal) masterModal.classList.replace('flex', 'hidden');
+        if (e.target === masterModal) {
+          state.masterApi.unlocked = false;
+          revealMasterKeysPlaintext = false;
+          masterModal.classList.replace('flex', 'hidden');
+        }
+      });
+      document.getElementById('btnToggleRevealMasterKeys')?.addEventListener('click', () => {
+        if (!state.masterApi.unlocked) return;
+        const keysArea = document.getElementById('masterApiKeysTextarea');
+        if (!revealMasterKeysPlaintext) {
+          revealMasterKeysPlaintext = true;
+          if (keysArea) {
+            const currentParsed = parseMasterKeysFromTextarea(keysArea.value);
+            if (currentParsed.length > 0) {
+              state.masterApi.keys = currentParsed;
+            }
+            keysArea.value = state.masterApi.keys.join('\n');
+          }
+          refreshMasterApiUi();
+        } else {
+          if (keysArea) {
+            state.masterApi.keys = parseMasterKeysFromTextarea(keysArea.value);
+          }
+          revealMasterKeysPlaintext = false;
+          if (keysArea) keysArea.blur();
+          refreshMasterApiUi();
+        }
+      });
+      document.getElementById('btnChangeMasterPin')?.addEventListener('click', () => {
+        if (!state.masterApi.unlocked) return;
+        const newPinInput = document.getElementById('masterNewPinInput');
+        const nextPin = String(newPinInput?.value || '').trim();
+        if (nextPin.length < 4) {
+          showToast('សូមបញ្ចូលលេខកូដ PIN ថ្មីយ៉ាងតិច ៤ ខ្ទង់!', '⚠️', 'warn');
+          newPinInput?.focus();
+          return;
+        }
+        state.masterApi.pin = nextPin;
+        if (newPinInput) newPinInput.value = '';
+        saveMasterApiConfig();
+        showToast(`បានប្តូរលេខកូដ PIN ទៅជា «${nextPin}» រួចរាល់!`, '🔐', 'success');
       });
       document.getElementById('btnSaveMasterApiConfig')?.addEventListener('click', () => {
+        if (!state.masterApi.unlocked) return;
+        const enabled = Boolean(document.getElementById('masterApiEnabledCheckbox')?.checked);
+        const rawLines = String(document.getElementById('masterApiKeysTextarea')?.value || '');
+        const keys = parseMasterKeysFromTextarea(rawLines);
+        state.masterApi.enabled = enabled;
+        state.masterApi.keys = keys;
+        state.masterApi.cursor = 0;
+        saveMasterApiConfig();
+        showToast(`បានរក្សាទុក ${keys.length} API Key សម្រាប់ App មេរួចរាល់!`, '🔑', 'success');
+        state.masterApi.unlocked = false;
+        revealMasterKeysPlaintext = false;
+        masterModal?.classList.replace('flex', 'hidden');
+      });
+      masterModal?.addEventListener('click', (e) => {
+        if (e.target === masterModal) {
+          state.masterApi.unlocked = false;
+          masterModal.classList.replace('flex', 'hidden');
+        }
+      });
+      document.getElementById('btnSaveMasterApiConfig')?.addEventListener('click', () => {
+        if (!state.masterApi.unlocked) return;
         const enabled = Boolean(document.getElementById('masterApiEnabledCheckbox')?.checked);
         const rawLines = String(document.getElementById('masterApiKeysTextarea')?.value || '');
         const keys = rawLines.split(/[\r\n,]+/).map((k) => k.trim()).filter(Boolean);
@@ -2623,6 +2914,7 @@
         state.masterApi.cursor = 0;
         saveMasterApiConfig();
         showToast(`បានរក្សាទុក ${keys.length} API Key សម្រាប់ App មេរួចរាល់!`, '🔑', 'success');
+        state.masterApi.unlocked = false;
         masterModal?.classList.replace('flex', 'hidden');
       });
       document.getElementById('btnResetMasterApiUsage')?.addEventListener('click', () => {
