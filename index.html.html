@@ -2144,6 +2144,7 @@
       const cueBuffers = [];
       let requiredTotalSec = maxEndSec;
       let prevRole = 'female';
+      let cursorSec = 0;
 
       for (let idx = 0; idx < cues.length; idx++) {
         const cue = cues[idx];
@@ -2155,8 +2156,26 @@
           onProgress(pct, `🎙️ ឃ្លា ${idx + 1}/${cues.length} (${profile.badgeLabel})`);
         }
 
-        const segBlobs = await fetchSingleSegmentBlobFn(profile.cleanText, profile);
-        if (!segBlobs || segBlobs.length === 0) continue;
+        let segBlobs = [];
+        try {
+          segBlobs = await fetchSingleSegmentBlobFn(profile.cleanText, profile);
+        } catch (_) {
+          segBlobs = [];
+        }
+
+        // Fallback to direct Khmer TTS if primary provider returned nothing for this cue
+        if (!Array.isArray(segBlobs) || segBlobs.length === 0) {
+          try {
+            segBlobs = await fetchDirectKhmerSpeechBlobs(profile.cleanText, null);
+          } catch (_) {
+            segBlobs = [];
+          }
+        }
+
+        if (!segBlobs || segBlobs.length === 0) {
+          cursorSec = Math.max(cursorSec, cue.endSec);
+          continue;
+        }
 
         const decodedParts = [];
         let combinedSamples = 0;
@@ -2196,14 +2215,19 @@
             profile.rateMultiplier,
             profile.emotion
           );
-          const cueEndAt = cue.startSec + styledSamples.length / targetSampleRate;
+
+          // Ensure cues never overlap or get cut off even if SRT timestamps are close/identical
+          const effectiveStartSec = Math.max(Number(cue.startSec) || 0, cursorSec);
+          const cueDurSec = styledSamples.length / targetSampleRate;
+          const cueEndAt = effectiveStartSec + cueDurSec;
           if (cueEndAt > requiredTotalSec) {
             requiredTotalSec = cueEndAt;
           }
           cueBuffers.push({
-            startSec: cue.startSec,
+            startSec: effectiveStartSec,
             samples: styledSamples
           });
+          cursorSec = cueEndAt + 0.08;
         }
       }
 
@@ -2246,11 +2270,12 @@
       if (segments.length === 0) return [];
 
       const rawModelSelect = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-3.8-flash-tts';
-      const effectiveModel = rawModelSelect === 'gemini-3.8-flash-tts' ? 'gemini-2.5-flash-preview-tts' : rawModelSelect;
+      const candidateModels = rawModelSelect === 'gemini-3.8-flash-tts'
+        ? ['gemini-3.8-flash-tts', 'gemini-3.8-flash-preview-tts']
+        : [rawModelSelect];
       const voiceName = profile?.geminiVoice || document.getElementById('aiVoiceNameSelect')?.value || 'Aoede';
       const stylePrompt = profile?.styleInstruction || 'Read this Khmer text clearly and naturally';
       const apiKey = acquireGeminiApiKey();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${effectiveModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const blobs = [];
       for (let idx = 0; idx < segments.length; idx++) {
@@ -2259,55 +2284,70 @@
           onProgress(Math.round((idx / segments.length) * 90), `✨ ${rawModelSelect} (${idx + 1}/${segments.length})...`);
         }
 
-        const prompt = `${stylePrompt}: ${seg}`;
-        const payload = {
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName }
+        let segmentBlob = null;
+
+        if (apiKey) {
+          const prompt = `${stylePrompt}: ${seg}`;
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName }
+                }
+              }
+            }
+          };
+
+          for (const targetModel of candidateModels) {
+            if (segmentBlob) break;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            let attempt = 0;
+            let delayMs = 700;
+
+            while (attempt < 2) {
+              try {
+                const response = await fetch(apiUrl, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                  throw new Error(`Gemini TTS HTTP ${response.status}`);
+                }
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+
+                if (audioData) {
+                  const rateMatch = mimeType.match(/rate=(\d+)/i);
+                  const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                  const pcmBuffer = base64ToArrayBuffer(audioData);
+                  const pcm16 = new Int16Array(pcmBuffer);
+                  if (pcm16.length > 0) {
+                    segmentBlob = pcm16ToWavBlob(pcm16, sampleRate, 1);
+                    break;
+                  }
+                }
+                break;
+              } catch (_) {
+                attempt += 1;
+                if (attempt < 2) {
+                  await new Promise((r) => setTimeout(r, delayMs));
+                  delayMs *= 2;
+                }
               }
             }
           }
-        };
+        }
 
-        let attempt = 0;
-        let delayMs = 1000;
-        let segmentBlob = null;
-
-        while (attempt < 3) {
-          try {
-            const response = await fetch(apiUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-            if (!response.ok) {
-              throw new Error(`Gemini TTS HTTP ${response.status}`);
-            }
-            const result = await response.json();
-            const part = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
-            const audioData = part?.inlineData?.data;
-            const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
-
-            if (audioData) {
-              const rateMatch = mimeType.match(/rate=(\d+)/i);
-              const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-              const pcmBuffer = base64ToArrayBuffer(audioData);
-              const pcm16 = new Int16Array(pcmBuffer);
-              if (pcm16.length > 0) {
-                segmentBlob = pcm16ToWavBlob(pcm16, sampleRate, 1);
-                break;
-              }
-            }
-            break;
-          } catch (_) {
-            attempt += 1;
-            if (attempt < 3) {
-              await new Promise((r) => setTimeout(r, delayMs));
-              delayMs *= 2;
-            }
+        // If Gemini TTS failed or had no key for this segment, fallback on the fly so later segments still play
+        if (!segmentBlob) {
+          const fallbackBlobs = await fetchDirectKhmerSpeechBlobs(seg, null);
+          if (fallbackBlobs && fallbackBlobs.length > 0) {
+            segmentBlob = new Blob(fallbackBlobs, { type: fallbackBlobs[0].type || 'audio/mpeg' });
           }
         }
 
@@ -2316,6 +2356,137 @@
         }
       }
 
+      return blobs;
+    }
+
+    function generateUuidHex32() {
+      const bytes = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function escapeXmlForSsml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function fetchSingleEdgeNeuralKhmerBlob(text, role = 'female') {
+      return new Promise((resolve) => {
+        const clean = String(text || '').trim();
+        if (!clean || typeof WebSocket === 'undefined') {
+          resolve(null);
+          return;
+        }
+
+        const voiceName = (role === 'male' || role === 'elderly')
+          ? 'km-KH-PisethNeural'
+          : 'km-KH-SreymomNeural';
+        const connId = generateUuidHex32();
+        const reqId = generateUuidHex32();
+        const token = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
+        const wsUrl = `wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=${token}&ConnectionId=${connId}`;
+
+        let ws = null;
+        let settled = false;
+        const audioParts = [];
+        const marker = new TextEncoder().encode('Path:audio\r\n');
+
+        const finish = (blob) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try { if (ws && ws.readyState <= 1) ws.close(); } catch (_) {}
+          resolve(blob);
+        };
+
+        const timer = setTimeout(() => {
+          if (audioParts.length > 0) {
+            finish(new Blob(audioParts, { type: 'audio/mpeg' }));
+          } else {
+            finish(null);
+          }
+        }, 9000);
+
+        try {
+          ws = new WebSocket(wsUrl);
+          ws.binaryType = 'arraybuffer';
+
+          ws.onopen = () => {
+            const ts = new Date().toISOString();
+            const cfgMsg =
+              `X-Timestamp:${ts}\r\n` +
+              `Content-Type:application/json; charset=utf-8\r\n` +
+              `Path:speech.config\r\n\r\n` +
+              `{"context":{"synthesis":{"audio":{"metadataOptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}`;
+            ws.send(cfgMsg);
+
+            const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='km-KH'><voice name='${voiceName}'><prosody pitch='+0Hz' rate='+0%'>${escapeXmlForSsml(clean)}</prosody></voice></speak>`;
+            const ssmlMsg =
+              `X-RequestId:${reqId}\r\n` +
+              `Content-Type:application/ssml+xml\r\n` +
+              `X-Timestamp:${ts}\r\n` +
+              `Path:ssml\r\n\r\n${ssml}`;
+            ws.send(ssmlMsg);
+          };
+
+          ws.onmessage = (evt) => {
+            if (typeof evt.data === 'string') {
+              if (evt.data.includes('Path:turn.end')) {
+                finish(audioParts.length > 0 ? new Blob(audioParts, { type: 'audio/mpeg' }) : null);
+              }
+            } else if (evt.data instanceof ArrayBuffer) {
+              const u8 = new Uint8Array(evt.data);
+              for (let i = 0; i <= u8.length - marker.length; i++) {
+                let matched = true;
+                for (let j = 0; j < marker.length; j++) {
+                  if (u8[i + j] !== marker[j]) {
+                    matched = false;
+                    break;
+                  }
+                }
+                if (matched) {
+                  const payload = u8.slice(i + marker.length);
+                  if (payload.length > 0) audioParts.push(payload);
+                  break;
+                }
+              }
+            }
+          };
+
+          ws.onerror = () => finish(null);
+          ws.onclose = () => {
+            finish(audioParts.length > 0 ? new Blob(audioParts, { type: 'audio/mpeg' }) : null);
+          };
+        } catch (_) {
+          finish(null);
+        }
+      });
+    }
+
+    async function fetchEdgeNeuralKhmerSpeechBlobs(text, profile = null, onProgress = null) {
+      const segments = splitKhmerTextIntoSegments(text, 180);
+      if (segments.length === 0) return [];
+
+      const role = profile?.role || document.getElementById('aiVoiceGenderSelect')?.value || 'female';
+      const blobs = [];
+
+      for (let idx = 0; idx < segments.length; idx++) {
+        if (typeof onProgress === 'function') {
+          onProgress(Math.round((idx / segments.length) * 90), `🎙️ សំឡេងខ្មែរ Neural (${idx + 1}/${segments.length})...`);
+        }
+        const b = await fetchSingleEdgeNeuralKhmerBlob(segments[idx], role);
+        if (b && b.size > 300) {
+          blobs.push(b);
+        }
+      }
       return blobs;
     }
 
@@ -2335,7 +2506,7 @@
 
         let segmentBlob = null;
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 6000);
+        const timer = setTimeout(() => controller.abort(), 3500);
 
         try {
           const params = new URLSearchParams({
@@ -2371,9 +2542,20 @@
             }
           }
         } catch (_) {
-          // Fallback handled by caller
+          // Blocked by CORS or network; fallback below
         } finally {
           clearTimeout(timer);
+        }
+
+        if (!segmentBlob) {
+          segmentBlob = await fetchSingleEdgeNeuralKhmerBlob(seg, gender);
+        }
+
+        if (!segmentBlob) {
+          const fallbackBlobs = await fetchDirectKhmerSpeechBlobs(seg, null);
+          if (fallbackBlobs && fallbackBlobs.length > 0) {
+            segmentBlob = new Blob(fallbackBlobs, { type: fallbackBlobs[0].type || 'audio/mpeg' });
+          }
         }
 
         if (segmentBlob) {
@@ -2447,6 +2629,8 @@
             const b2 = await fetchGeminiKhmerSpeechBlobs(cueText, profile, null);
             if (b2 && b2.length > 0) return b2;
           }
+          const bEdge = await fetchEdgeNeuralKhmerSpeechBlobs(cueText, profile, null);
+          if (bEdge && bEdge.length > 0) return bEdge;
           return await fetchDirectKhmerSpeechBlobs(cueText, null);
         };
 
@@ -2479,6 +2663,12 @@
       if (directBlobs && directBlobs.length > 0) {
         if (typeof onProgress === 'function') onProgress(100, '✅ រួចរាល់ 100%!');
         return { blobs: directBlobs, source: `Khmer TTS (${singleProfile.badgeLabel})` };
+      }
+
+      const edgeBlobs = await fetchEdgeNeuralKhmerSpeechBlobs(singleProfile.cleanText, singleProfile, onProgress);
+      if (edgeBlobs && edgeBlobs.length > 0) {
+        if (typeof onProgress === 'function') onProgress(100, '✅ រួចរាល់ 100%!');
+        return { blobs: edgeBlobs, source: `Khmer Neural (${singleProfile.badgeLabel})` };
       }
 
       return null;
@@ -2552,11 +2742,8 @@
         try {
           await playSingleAudioBlob(blob);
           playedCount += 1;
-        } catch (err) {
-          if (playedCount === 0) {
-            throw err;
-          }
-          break;
+        } catch (_) {
+          // Continue to the next segment instead of aborting remaining audio segments
         }
       }
       if (playedCount === 0) {
