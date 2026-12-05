@@ -176,6 +176,10 @@
         </div>
       </div>
 
+      <!-- Hidden Media Elements for Video & Background Audio -->
+      <video id="sourceVideo" playsinline crossorigin="anonymous" class="hidden"></video>
+      <audio id="bgAudioPlayer" preload="auto" crossorigin="anonymous" class="hidden"></audio>
+
       <!-- Timeline Scrubber -->
       <div class="flex items-center gap-2.5 px-1">
         <input id="timelineSlider" type="range" min="0" max="100" step="0.05" value="0" class="h-1.5 flex-1 cursor-pointer accent-indigo-500 rounded-lg bg-slate-800" />
@@ -342,7 +346,7 @@
         <!-- AI Voice Generator Section -->
         <div class="flex flex-col gap-2.5 rounded-xl border border-indigo-500/35 bg-indigo-950/25 p-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-indigo-200">✨ បង្កើតសំឡេង AI (Gemini TTS / TTSForFree.com)</span>
+            <span class="font-bold text-indigo-200">✨ បង្កើតសំឡេង AI (Gemini Live Audio / TTSForFree.com)</span>
             <div class="flex flex-wrap items-center gap-1.5">
               <label class="inline-flex items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/20 px-2 py-1 text-[11px] font-bold text-indigo-200 hover:bg-indigo-500/35 transition cursor-pointer">
                 <span>📄</span>
@@ -350,7 +354,12 @@
                 <input id="aiVoiceSrtFileInput" type="file" accept=".srt,.txt" class="hidden" />
               </label>
               <select id="aiVoiceModelSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-indigo-500 focus:outline-none">
-                <option value="gemini-3.8-flash-tts" selected>Gemini 3.8 Flash TTS</option>
+                <option value="gemini-4-live" selected>⚡ Gemini 4 Live (សំឡេង & និយាយ)</option>
+                <option value="gemini-3.8-live">✨ Gemini 3.8 Live</option>
+                <option value="gemini-3.8-live-extended-thinking">🧠 Gemini 3.8 Live Extended Thinking</option>
+                <option value="gemini-3-flash-live">⚡ Gemini 3 Flash Live</option>
+                <option value="gemini-2.5-flash-native-audio-dialog">🎙️ Gemini 2.5 Flash Native Audio Dialog</option>
+                <option value="gemini-3.8-flash-tts">Gemini 3.8 Flash TTS</option>
                 <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
                 <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts</option>
                 <option value="ttsforfree.com">TTSForFree.com</option>
@@ -446,137 +455,131 @@
           </label>
         </div>
 
-        <!-- Auto Vision Translate Chinese Video -> Khmer SRT -->
+        <!-- Auto Vision Translate / Transcribe Chinese Video -> Khmer SRT -->
         <div class="flex flex-col gap-2 rounded-xl border border-purple-500/30 bg-purple-950/20 p-2.5">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold text-amber-300">✨ បកប្រែចិន → SRT ខ្មែរស្វ័យប្រវត្តិ</span>
-            <span class="text-slate-400">ចាប់រូបភាពពីវីដេអូផ្ទាល់</span>
+            <span class="font-bold text-amber-300">✨ បកប្រែ / ចាប់អក្សរចិន → SRT ខ្មែរ</span>
+            <span class="text-slate-400">ចាប់រូបភាព & សំឡេងផ្ទាល់</span>
           </div>
-          <button id="btnAutoTranslateSrt" type="button" class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-500/20 hover:from-indigo-400 hover:to-purple-400 transition cursor-pointer">
-            <span>🌐</span>
-            <span>បកប្រែចិន → SRT ស្វ័យប្រវត្តិ</span>
-          </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <select id="srtTranslateModelSelect" class="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-200 focus:border-purple-500 focus:outline-none">
+              <option value="gemini-4-live-translate" selected>⚡ Gemini 4 Live Translate</option>
+              <option value="gemini-4-live">⚡ Gemini 4 Live</option>
+              <option value="gemini-3.8-live">✨ Gemini 3.8 Live</option>
+              <option value="gemini-3.8-live-extended-thinking">🧠 Gemini 3.8 Live Extended Thinking</option>
+              <option value="gemini-3.5-transcribe-live">📝 Gemini 3.5 Transcribe Live</option>
+              <option value="gemini-3.5-live-translate">🌐 Gemini 3.5 Live Translate</option>
+              <option value="gemini-3-flash-live">⚡ Gemini 3 Flash Live</option>
+              <option value="gemini-2.5-flash-native-audio-dialog">🎙️ Gemini 2.5 Flash Native Audio Dialog</option>
+            </select>
+            <button id="btnAutoTranslateSrt" type="button" class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-500/20 hover:from-indigo-400 hover:to-purple-400 transition cursor-pointer">
+              <span>🌐</span>
+              <span>បកប្រែចិន → SRT ស្វ័យប្រវត្តិ</span>
+            </button>
+          </div>
         </div>
 
-        <!-- SRT Import / Download / Sample -->
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <label class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <label class="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer">
             <span>📂</span>
-            <span>ដាក់ឯកសារ .SRT</span>
+            <span>ផ្ទុក .SRT</span>
             <input id="srtFileInput" type="file" accept=".srt,.txt" class="hidden" />
           </label>
-          <button id="btnDownloadSrt" type="button" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 font-semibold text-emerald-200 hover:bg-emerald-500/25 cursor-pointer">
-            ⬇️ ទាញយក .SRT
-          </button>
-          <button id="btnSampleSrt" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-semibold text-slate-300 hover:bg-slate-700 cursor-pointer">
-            គំរូ SRT
-          </button>
-          <button id="btnClearSrt" type="button" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 font-semibold text-rose-300 hover:bg-rose-500/20 cursor-pointer">
-            សម្អាត
-          </button>
+          <button id="btnDownloadSrt" type="button" class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 font-semibold text-emerald-200 hover:bg-emerald-500/25 cursor-pointer">⬇️ ទាញយក .SRT</button>
+          <button id="btnSampleSrt" type="button" class="rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 font-semibold text-indigo-200 hover:bg-indigo-500/25 cursor-pointer">✨ SRT គំរូ</button>
+          <button id="btnClearSrt" type="button" class="rounded-xl border border-rose-500/40 bg-rose-500/15 px-2.5 py-1.5 font-semibold text-rose-200 hover:bg-rose-500/25 cursor-pointer">លុប</button>
         </div>
 
-        <textarea id="srtRawTextarea" rows="5" placeholder="1&#10;00:00:00,500 --> 00:00:03,500&#10;សួស្តី! នេះជាអក្សរ SRT ខ្មែរ..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2.5 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
+        <textarea id="srtRawTextarea" rows="4" placeholder="1&#10;00:00:01,000 --> 00:00:04,500&#10;សួស្តី! នេះជាអក្សររត់តាមនាទី SRT" class="w-full rounded-xl border border-slate-700/90 bg-slate-950/90 p-2.5 font-mono text-[11px] text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
 
-        <!-- SRT Style Controls -->
         <div class="grid grid-cols-2 gap-2.5 text-xs">
           <div>
-            <div class="mb-1 flex justify-between text-slate-400"><span>ទីតាំង SRT (Y)</span><span id="srtYVal">82%</span></div>
-            <input id="srtYSlider" type="range" min="10" max="95" value="82" class="w-full accent-indigo-500" />
+            <div class="mb-1 flex justify-between text-slate-400"><span>ទីតាំង Y</span><span id="srtYVal">82%</span></div>
+            <input id="srtYSlider" type="range" min="8" max="92" value="82" class="w-full accent-indigo-500" />
           </div>
           <div>
             <div class="mb-1 flex justify-between text-slate-400"><span>ទំហំអក្សរ</span><span id="srtSizeVal">30px</span></div>
-            <input id="srtSizeSlider" type="range" min="16" max="56" value="30" class="w-full accent-indigo-500" />
+            <input id="srtSizeSlider" type="range" min="18" max="56" value="30" class="w-full accent-indigo-500" />
           </div>
           <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-2.5 py-1.5">
             <span class="text-slate-300">ពណ៌អក្សរ៖</span>
             <input id="srtTextColorPicker" type="color" value="#ffffff" class="h-6 w-9 cursor-pointer bg-transparent" />
           </div>
           <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-2.5 py-1.5">
-            <span class="text-slate-300">ផ្ទៃក្រោយ៖</span>
+            <span class="text-slate-300">ពណ៌ផ្ទៃរបារ៖</span>
             <input id="srtBgColorPicker" type="color" value="#0f172a" class="h-6 w-9 cursor-pointer bg-transparent" />
           </div>
         </div>
       </div>
 
-      <!-- TAB 5: Promo / Outro Banner -->
+      <!-- TAB 5: End-of-Video Promo Overlay -->
       <div id="tab-promo" class="glass-panel tab-panel hidden flex-col gap-3 rounded-2xl p-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-white">📢 ផ្សាយពាណិជ្ជកម្ម / Outro</h2>
+          <h2 class="text-sm font-bold text-white">📢 ផ្សាយពាណិជ្ជកម្មចុងវីដេអូ</h2>
           <label class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-300 cursor-pointer">
             <input id="promoEnabledCheckbox" type="checkbox" class="h-4 w-4 accent-indigo-500 rounded" />
-            <span>បើកផ្ទាំងផ្សាយ</span>
+            <span>បើកផ្សាយ</span>
           </label>
         </div>
 
         <input id="promoTitleInput" type="text" value="ទំនាក់ទំនងផ្សាយពាណិជ្ជកម្ម / ទិញទំនិញ" class="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none" />
-        <input id="promoSubInput" type="text" value="Telegram: @YourChannel | Tel: 012 345 678" class="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-3 py-2 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none" />
+        <input id="promoSubInput" type="text" value="Telegram: @YourChannel | Tel: 012 345 678" class="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none" />
 
-        <div class="grid grid-cols-2 gap-3 text-xs">
-          <div>
-            <div class="mb-1 flex justify-between text-slate-400"><span>បង្ហាញនៅចុងវីដេអូ (វិនាទី)</span><span id="promoLastSecVal">5s</span></div>
-            <input id="promoLastSecSlider" type="range" min="1" max="30" value="5" class="w-full accent-indigo-500" />
-          </div>
-          <label class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 py-2 font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer">
-            <span>🖼️</span>
-            <span>ដាក់រូប Logo / QR</span>
-            <input id="promoImageInput" type="file" accept="image/*" class="hidden" />
-          </label>
+        <div class="flex items-center justify-between gap-3 text-xs">
+          <span class="text-slate-300">បង្ហាញមុនចប់វីដេអូ៖ <strong id="promoLastSecVal" class="text-amber-300">5s</strong></span>
+          <input id="promoLastSecSlider" type="range" min="2" max="15" value="5" class="w-40 accent-amber-400" />
         </div>
+
+        <label class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 py-2.5 text-xs font-semibold text-slate-300 hover:border-indigo-500 hover:text-white cursor-pointer">
+          <span>🖼️</span>
+          <span>ជ្រើសរូបភាព Logo / QR Code</span>
+          <input id="promoImageInput" type="file" accept="image/*" class="hidden" />
+        </label>
       </div>
     </aside>
   </main>
 
-  <!-- Hidden Media Elements -->
-  <video id="sourceVideo" playsinline crossorigin="anonymous" class="hidden"></video>
-  <audio id="bgAudioPlayer" crossorigin="anonymous" class="hidden"></audio>
-
-  <!-- Master App API Hub Modal -->
+  <!-- Master App API Modal -->
   <div id="masterApiModal" class="hidden fixed inset-0 z-[10001] items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-    <div class="glass-panel flex w-full max-w-lg flex-col gap-3 rounded-2xl border border-amber-400/35 p-4 text-xs shadow-2xl">
+    <div class="glass-panel flex w-full max-w-lg flex-col gap-3 rounded-2xl border border-amber-400/40 p-4 text-xs shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
         <div class="flex items-center gap-2">
           <span class="text-base">🔑</span>
-          <h3 class="text-sm font-bold text-amber-200">App មេ — គ្រប់គ្រង API សម្រាប់ឱ្យអ្នកប្រើប្រាស់ប្រើ</h3>
+          <div>
+            <h3 class="text-sm font-bold text-amber-200">គ្រប់គ្រង API សម្រាប់ App មេ (Master API Hub)</h3>
+            <p class="text-[11px] text-slate-400">កំណត់ Gemini API Key កណ្តាល ដើម្បីឱ្យអ្នកប្រើប្រាស់ប្រើ AI ដោយស្វ័យប្រវត្តិ</p>
+          </div>
         </div>
-        <button id="btnCloseMasterApiModal" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-xs font-bold text-slate-300 hover:bg-slate-700 cursor-pointer">✕</button>
+        <button id="btnCloseMasterApiModal" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-300 hover:bg-slate-700 cursor-pointer">✕</button>
       </div>
 
-      <label class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-slate-200 cursor-pointer">
-        <span class="font-semibold">បើកឱ្យអ្នកប្រើប្រាស់ប្រើប្រាស់ API មេ (Shared API Pool)</span>
-        <input id="masterApiEnabledCheckbox" type="checkbox" checked class="h-4 w-4 accent-amber-500 rounded" />
+      <label class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 cursor-pointer">
+        <span class="font-semibold text-slate-200">បើកប្រើប្រាស់ API មេសម្រាប់អ្នកប្រើប្រាស់ទាំងអស់</span>
+        <input id="masterApiEnabledCheckbox" type="checkbox" checked class="h-4 w-4 accent-amber-400 rounded" />
       </label>
 
       <div class="flex flex-col gap-1">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-300 font-semibold">បញ្ចូល Gemini API Keys (១ Key ឬច្រើន Key តាមបន្ទាត់)៖</span>
-          <button id="btnToggleRevealMasterKeys" type="button" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-slate-700 cursor-pointer">
-            👁️ បង្ហាញ/លាក់ **********
-          </button>
+          <label for="masterApiKeysTextarea" class="font-semibold text-slate-300">បញ្ចូល Gemini API Keys (១ Key ឬច្រើន Key តាមបន្ទាត់)៖</label>
+          <button id="btnToggleRevealMasterKeys" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-amber-200 hover:bg-slate-700 cursor-pointer">👁️ បង្ហាញ Key ពិត</button>
         </div>
-        <textarea id="masterApiKeysTextarea" rows="4" placeholder="**********&#10;**********" class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2.5 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-amber-500 focus:outline-none"></textarea>
+        <textarea id="masterApiKeysTextarea" rows="4" placeholder="AIzaSy...&#10;AIzaSy..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2.5 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-amber-400 focus:outline-none"></textarea>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px]">
-        <span class="text-slate-300 font-semibold">ប្តូរលេខកូដ PIN អ្នកគ្រប់គ្រង (បច្ចុប្បន្ន៖ <strong id="masterCurrentPinBadge" class="font-mono text-amber-300">1234</strong>)៖</span>
         <div class="flex items-center gap-2">
-          <input id="masterNewPinInput" type="password" inputmode="numeric" maxlength="16" placeholder="PIN ថ្មី (ឧ. 5678)..." class="w-36 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
-          <button id="btnChangeMasterPin" type="button" class="rounded-lg border border-amber-400/40 bg-amber-500/20 px-2.5 py-1 font-bold text-amber-200 hover:bg-amber-500/30 cursor-pointer">
-            🔐 ប្តូរលេខកូដ
-          </button>
+          <span class="text-slate-300">🔐 PIN បច្ចុប្បន្ន៖ <strong id="masterCurrentPinBadge" class="font-mono text-amber-300">1234</strong></span>
+          <input id="masterNewPinInput" type="password" inputmode="numeric" maxlength="16" placeholder="PIN ថ្មី (≥4 ខ្ទង់)" class="w-28 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
         </div>
+        <button id="btnChangeMasterPin" type="button" class="rounded-lg border border-amber-400/40 bg-amber-500/20 px-2.5 py-1 font-bold text-amber-200 hover:bg-amber-500/30 cursor-pointer">🔑 ប្តូរលេខកូដ PIN</button>
       </div>
 
       <div class="flex flex-col gap-1.5 rounded-xl border border-sky-500/30 bg-sky-950/20 p-2.5 text-[11px]">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-semibold text-sky-200">🌐 កូដ Publish ថេរ (រក្សា PIN ថ្មី & API Keys ជាប់លើវេបសាយដែល Publish)៖</span>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-sky-200">🚀 រក្សា PIN & API មេ ឱ្យជាប់ពេល Publish លើអ៊ីនធឺណិត</span>
           <div class="flex items-center gap-1.5">
-            <button id="btnCopyPublishBundleCode" type="button" class="rounded-lg border border-sky-400/40 bg-sky-500/20 px-2.5 py-1 font-bold text-sky-200 hover:bg-sky-500/30 cursor-pointer">
-              📋 ចម្លងកូដ Publish
-            </button>
-            <button id="btnApplyPublishBundleCode" type="button" class="rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-1 font-bold text-emerald-200 hover:bg-emerald-500/30 cursor-pointer">
-              ✅ ដាក់កូដចូល
-            </button>
+            <button id="btnCopyPublishBundleCode" type="button" class="rounded-lg border border-sky-400/40 bg-sky-500/20 px-2.5 py-1 font-bold text-sky-200 hover:bg-sky-500/30 cursor-pointer">📋 ចម្លងកូដ Publish</button>
+            <button id="btnApplyPublishBundleCode" type="button" class="rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-1 font-bold text-emerald-200 hover:bg-emerald-500/30 cursor-pointer">✅ ដាក់កូដចូល</button>
           </div>
         </div>
         <textarea id="masterPublishBundleTextarea" rows="2" placeholder="ចុច «ចម្លងកូដ Publish» ដើម្បីយកទៅបិទភ្ជាប់ក្នុងកូដ Publish (PUBLISHED_MASTER_API_CONFIG) ឬ Paste កូដចូលទីនេះដើម្បីអនុវត្ត..." class="w-full rounded-lg border border-slate-700 bg-slate-950/90 p-2 font-mono text-[11px] text-slate-200 placeholder-slate-500 focus:border-sky-500 focus:outline-none"></textarea>
@@ -707,10 +710,10 @@
     let deferredDesktopPrompt = null;
     let currentManifestBlobUrl = null;
     const PUBLISHED_MASTER_API_CONFIG = {
-  "enabled": true,
-  "keys": [],
-  "pin": "1686666"
-};
+      enabled: true,
+      keys: [],
+      pin: '1234'
+    };
 
     function applyCustomAppLogo(logoSrc = '') {
       const cleanSrc = String(logoSrc || '').trim();
@@ -740,7 +743,6 @@
         }
       }
 
-      // Rebuild dynamic manifest so Desktop / Home Screen shortcut uses the selected logo
       try {
         const manifestLink = document.getElementById('appManifestLink');
         if (manifestLink) {
@@ -791,7 +793,6 @@
     });
 
     function loadMasterApiConfig() {
-      // Seed from published build configuration first so deployed sites keep PIN & keys
       const pubEnabled = PUBLISHED_MASTER_API_CONFIG.enabled !== false;
       const pubKeys = Array.isArray(PUBLISHED_MASTER_API_CONFIG.keys)
         ? PUBLISHED_MASTER_API_CONFIG.keys.map((k) => String(k || '').trim()).filter(Boolean)
@@ -841,70 +842,6 @@
         localStorage.setItem(MASTER_API_STORAGE_KEY, JSON.stringify(toSave));
       } catch (_) {}
       refreshMasterApiUi();
-    }
-
-    function refreshMasterApiUi() {
-      const enabledCb = document.getElementById('masterApiEnabledCheckbox');
-      const keysArea = document.getElementById('masterApiKeysTextarea');
-      const countBadge = document.getElementById('masterApiKeyCountBadge');
-      const usageBadge = document.getElementById('masterApiUsageBadge');
-      const headerLabel = document.getElementById('masterApiHeaderLabel');
-      if (enabledCb) enabledCb.checked = Boolean(state.masterApi.enabled);
-      if (keysArea && document.activeElement !== keysArea) {
-        keysArea.value = state.masterApi.unlocked ? state.masterApi.keys.join('\n') : '';
-      }
-      if (countBadge) countBadge.textContent = `${state.masterApi.keys.length} Keys`;
-      if (usageBadge) usageBadge.textContent = `${state.masterApi.usageCount} ដង`;
-      if (headerLabel) headerLabel.textContent = `API មេ (${state.masterApi.keys.length})`;
-    }
-
-    function promptMasterApiPin() {
-      if (state.masterApi.unlocked) {
-        refreshMasterApiUi();
-        document.getElementById('masterApiModal')?.classList.replace('hidden', 'flex');
-        return;
-      }
-      const pinModal = document.getElementById('masterPinModal');
-      const pinInput = document.getElementById('masterPinInput');
-      if (pinModal) {
-        pinModal.classList.replace('hidden', 'flex');
-        if (pinInput) {
-          pinInput.value = '';
-          setTimeout(() => pinInput.focus(), 50);
-        }
-        return;
-      }
-      const expectedPin = String(state.masterApi.pin || '1234').trim();
-      const entered = window.prompt('🔒 សូមបញ្ចូលលេខសម្ងាត់ PIN អ្នកគ្រប់គ្រង API មេ (Default: 1234):', '');
-      if (entered === null) {
-        showToast('បានបោះបង់ការចូលមើល API មេ!', '🔒', 'info');
-        return;
-      }
-      if (String(entered).trim() === expectedPin) {
-        state.masterApi.unlocked = true;
-        refreshMasterApiUi();
-        document.getElementById('masterApiModal')?.classList.replace('hidden', 'flex');
-        showToast('បានដោះសោ API មេដោយជោគជ័យ!', '🔓', 'success');
-      } else {
-        showToast('លេខសម្ងាត់ PIN មិនត្រឹមត្រូវទេ!', '🚫', 'error');
-      }
-    }
-
-    function submitMasterPinUnlock() {
-      const pinModal = document.getElementById('masterPinModal');
-      const pinInput = document.getElementById('masterPinInput');
-      const expectedPin = String(state.masterApi.pin || '1234').trim();
-      const entered = String(pinInput?.value || '').trim();
-      if (entered === expectedPin) {
-        state.masterApi.unlocked = true;
-        pinModal?.classList.replace('flex', 'hidden');
-        refreshMasterApiUi();
-        document.getElementById('masterApiModal')?.classList.replace('hidden', 'flex');
-        showToast('បានដោះសោ API មេដោយជោគជ័យ!', '🔓', 'success');
-      } else {
-        showToast('លេខសម្ងាត់ PIN មិនត្រឹមត្រូវទេ! (PIN ដើម: 1234)', '🚫', 'error');
-        pinInput?.focus();
-      }
     }
 
     function acquireGeminiApiKey() {
@@ -1068,12 +1005,8 @@
       return cues.sort((a, b) => a.startSec - b.startSec);
     }
 
-    // Automatically classify speaker role (male, female, child, elderly) & emotion (angry, laughing, sad, normal)
     function analyzeCharacterAndEmotion(rawCueText, prevRole = 'female') {
       const text = String(rawCueText || '').trim();
-      const lower = text.toLowerCase();
-
-      // Strip optional bracket tags like [ប្រុស•ខឹង] or (កូនក្មេង) from spoken output
       const cleanText = text.replace(/^[\[\(【][^\]\)】]{1,36}[\]\)】]\s*:?\s*/g, '').trim() || text;
 
       const selectedMode = document.getElementById('aiVoiceGenderSelect')?.value || 'auto';
@@ -1085,7 +1018,6 @@
       if (selectedMode !== 'auto') {
         role = selectedMode;
       } else {
-        // Explicit tags or Khmer character cues
         if (/(\[|\(|【)?\s*(កូនក្មេង|ក្មេង|កូន|child|kid)/i.test(text) || /(ប៉ាប៉ា|ម៉ាក់ម៉ាក់|លោកប៉ា|អ្នកម៉ាក់|កូនឃ្លាន|កូនខ្លាច)/.test(text)) {
           role = 'child';
         } else if (/(\[|\(|【)?\s*(មនុស្សចាស់|តា|យាយ|លោកតា|លោកយាយ|elderly|old)/i.test(text) || /(ចៅអើយ|តាចាស់|យាយចាស់|អាយុច្រើន)/.test(text)) {
@@ -1095,12 +1027,10 @@
         } else if (/(\[|\(|【)?\s*(ស្រី|នារី|បងស្រី|អូន|female|woman|girl)/i.test(text) || /(នាងខ្ញុំ|ចាស|អូនសម្លាញ់|បងស្រី|កុំវាយខ្ញុំ|បងធាន)/.test(text)) {
           role = 'female';
         } else {
-          // Alternate naturally between female and male in multi-character dialogue
           role = prevRole === 'female' ? 'male' : 'female';
         }
       }
 
-      // Detect emotion (angry, laughing, sad, excited)
       if (/(ខឹង|ស្រែក|angry|shout|yell)/i.test(text) || /(កុំអី|ឈប់ភ្លាម|ឆាប់ឡើង|ថោកទាប|ងាប់|វាយ|សម្លាប់|ហាស\?|!{2,})/.test(text)) {
         emotion = 'angry';
       } else if (/(សើច|រីករាយ|laugh|happy|haha)/i.test(text) || /(ហាហា|ហិហិ|ហាសហា|សប្បាយណាស់|អស្ចារ្យណាស់|គួរឱ្យអស់សំណើច)/.test(text)) {
@@ -1109,13 +1039,11 @@
         emotion = 'sad';
       }
 
-      // Map role to Gemini voice & pitch/rate parameters (for Browser / Direct TTS post-processing)
       let geminiVoice = defaultVoice;
       let styleInstruction = 'Read this Khmer dialogue clearly and naturally at a normal pace';
       let pitchSemitones = 0;
       let rateMultiplier = 1.0;
 
-      // Keep pitch & rate gentle so voices stay natural, smooth, and free of metallic/choppy artifacts
       if (role === 'child') {
         geminiVoice = 'Leda';
         pitchSemitones = 2.0;
@@ -1207,7 +1135,6 @@
         output[i] = Math.max(-1, Math.min(1, val));
       }
 
-      // Smooth fade-in and fade-out edges to prevent clicks or pops
       const fadeSamples = Math.min(240, Math.floor(output.length / 6));
       for (let i = 0; i < fadeSamples; i++) {
         const g = i / fadeSamples;
@@ -1625,104 +1552,120 @@
       });
 
       const boxH = wrappedLines.length * lineHeight + 16;
-      const maxLineW = Math.min(
-        maxWidth,
-        Math.max(120, ...wrappedLines.map((l) => ctx.measureText(l).width + 32))
-      );
+      const maxLineW = Math.max(120, ...wrappedLines.map((l) => ctx.measureText(l).width));
+      const boxW = Math.min(canvas.width * 0.94, maxLineW + 32);
       const centerX = canvas.width / 2;
-      const bottomY = (state.srt.yPct / 100) * canvas.height;
-      const topY = Math.max(12, Math.min(canvas.height - boxH - 12, bottomY - boxH / 2));
+      const yPos = (state.srt.yPct / 100) * canvas.height;
+      const boxTop = Math.max(8, Math.min(canvas.height - boxH - 8, yPos - boxH / 2));
 
       ctx.fillStyle = state.srt.bgColor || '#0f172a';
-      ctx.globalAlpha = 0.78;
+      ctx.globalAlpha = 0.84;
       ctx.beginPath();
-      ctx.roundRect(centerX - maxLineW / 2, topY, maxLineW, boxH, 12);
+      ctx.roundRect(centerX - boxW / 2, boxTop, boxW, boxH, 12);
       ctx.fill();
-
       ctx.globalAlpha = 1;
+
       ctx.fillStyle = state.srt.textColor || '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       wrappedLines.forEach((line, idx) => {
-        const ly = topY + 12 + (idx + 0.5) * lineHeight;
-        ctx.fillText(line, centerX, ly, maxWidth - 16);
+        const lineY = boxTop + 8 + (idx + 0.5) * lineHeight;
+        ctx.fillText(line, centerX, lineY);
       });
       ctx.restore();
     }
 
     function drawPromoOverlay() {
-      if (!state.promo.enabled || state.totalDuration <= 0) return;
-      const remaining = state.totalDuration - state.currentTime;
-      if (remaining > state.promo.lastSec) return;
-
-      ctx.save();
-      const cardW = canvas.width * 0.84;
-      const cardH = Math.min(260, canvas.height * 0.24);
-      const x = (canvas.width - cardW) / 2;
-      const y = (canvas.height - cardH) * 0.5;
-
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-      ctx.beginPath();
-      ctx.roundRect(x, y, cardW, cardH, 20);
-      ctx.fill();
-
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      let textX = x + cardW / 2;
-      if (state.promo.image) {
-        const imgSize = Math.min(110, cardH - 36);
-        ctx.drawImage(state.promo.image, x + 20, y + (cardH - imgSize) / 2, imgSize, imgSize);
-        textX = x + 20 + imgSize + (cardW - imgSize - 36) / 2;
+      if (!state.promo.enabled) return;
+      const remainingSec = state.totalDuration > 0 ? state.totalDuration - state.currentTime : 0;
+      if (state.totalDuration > 0 && remainingSec > (Number(state.promo.lastSec) || 5)) {
+        return;
       }
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = `700 ${Math.max(22, Math.round(canvas.width * 0.032))}px 'Battambang', 'Kantumruy Pro', sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(state.promo.title || '', textX, y + cardH * 0.4, cardW * 0.72);
+      ctx.save();
+      const boxW = Math.min(canvas.width * 0.88, 520);
+      const boxH = state.promo.image ? 190 : 120;
+      const x = (canvas.width - boxW) / 2;
+      const y = (canvas.height - boxH) / 2;
 
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = `600 ${Math.max(16, Math.round(canvas.width * 0.024))}px 'Kantumruy Pro', sans-serif`;
-      ctx.fillText(state.promo.sub || '', textX, y + cardH * 0.68, cardW * 0.72);
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.9)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, boxW, boxH, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      let textStartX = x + 20;
+      if (state.promo.image) {
+        const imgSize = 92;
+        const imgY = y + (boxH - imgSize) / 2;
+        ctx.drawImage(state.promo.image, x + 18, imgY, imgSize, imgSize);
+        textStartX = x + 126;
+      }
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = `700 ${Math.max(20, Math.round(canvas.width * 0.032))}px 'Battambang', 'Kantumruy Pro', sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(String(state.promo.title || ''), textStartX, y + 24, boxW - (textStartX - x) - 18);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = `500 ${Math.max(15, Math.round(canvas.width * 0.023))}px 'Kantumruy Pro', sans-serif`;
+      ctx.fillText(String(state.promo.sub || ''), textStartX, y + 66, boxW - (textStartX - x) - 18);
       ctx.restore();
     }
 
     function renderFrame(isExport = false) {
+      ctx.save();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#050811';
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bgGrad.addColorStop(0, '#090d16');
+      bgGrad.addColorStop(1, '#020617');
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       if (state.hasVideo && sourceVideo.readyState >= 2 && sourceVideo.videoWidth > 0 && sourceVideo.videoHeight > 0) {
-        const vw = sourceVideo.videoWidth;
-        const vh = sourceVideo.videoHeight;
-        const scale = Math.min(canvas.width / vw, canvas.height / vh);
-        const dw = vw * scale;
-        const dh = vh * scale;
-        const dx = (canvas.width - dw) / 2;
-        const dy = (canvas.height - dh) / 2;
-        ctx.drawImage(sourceVideo, dx, dy, dw, dh);
+        const vidRatio = sourceVideo.videoWidth / sourceVideo.videoHeight;
+        const canRatio = canvas.width / canvas.height;
+        let drawW = canvas.width;
+        let drawH = canvas.height;
+        let drawX = 0;
+        let drawY = 0;
+
+        if (vidRatio > canRatio) {
+          drawH = canvas.width / vidRatio;
+          drawY = (canvas.height - drawH) / 2;
+        } else {
+          drawW = canvas.height * vidRatio;
+          drawX = (canvas.width - drawW) / 2;
+        }
+        ctx.drawImage(sourceVideo, drawX, drawY, drawW, drawH);
       }
 
       drawEraserOverlay(isExport);
       drawMarqueeOverlay();
       drawSrtOverlay();
       drawPromoOverlay();
+      ctx.restore();
     }
 
-    async function captureVideoFramesForVision(count = 4) {
+    async function captureVideoFramesForVision(count = 6) {
       if (!state.hasVideo || state.videoDuration <= 0) return [];
       const frames = [];
       const prevTime = sourceVideo.currentTime;
       const tempCanvas = document.createElement('canvas');
-      tempCanvas.width = 480;
-      tempCanvas.height = Math.round(480 * ((sourceVideo.videoHeight || 16) / (sourceVideo.videoWidth || 9)));
+      tempCanvas.width = 512;
+      tempCanvas.height = Math.max(288, Math.round(512 * ((sourceVideo.videoHeight || 16) / (sourceVideo.videoWidth || 9))));
       const tCtx = tempCanvas.getContext('2d');
 
       try {
         for (let i = 0; i < count; i++) {
-          const targetSec = Math.min(state.videoDuration - 0.1, (state.videoDuration / (count + 1)) * (i + 1));
+          const targetSec = Math.min(
+            Math.max(0.1, state.videoDuration - 0.15),
+            (state.videoDuration / (count + 1)) * (i + 1)
+          );
           sourceVideo.currentTime = Math.max(0, targetSec);
           await new Promise((resolve) => {
             const done = () => {
@@ -1730,12 +1673,13 @@
               resolve();
             };
             sourceVideo.addEventListener('seeked', done);
-            setTimeout(done, 450);
+            setTimeout(done, 480);
           });
           tCtx.drawImage(sourceVideo, 0, 0, tempCanvas.width, tempCanvas.height);
-          const dataUrl = tempCanvas.toDataURL('image/jpeg', 0.75);
+          const dataUrl = tempCanvas.toDataURL('image/jpeg', 0.78);
           frames.push({
             sec: targetSec,
+            timestamp: formatSrtTimestamp(targetSec),
             base64: dataUrl.split(',')[1]
           });
         }
@@ -1743,6 +1687,13 @@
         sourceVideo.currentTime = prevTime;
       }
       return frames;
+    }
+
+    function cleanGeneratedSrtResponse(rawText) {
+      return String(rawText || '')
+        .replace(/^```(?:srt|text)?\s*/i, '')
+        .replace(/```\s*$/i, '')
+        .trim();
     }
 
     function buildFallbackKhmerSrt(totalSec) {
@@ -1755,17 +1706,106 @@
       ].join('\n\n');
     }
 
+    function getLiveModelCandidates(selectedModel) {
+      const aliasMap = {
+        'gemini-4-live-translate': ['gemini-4-live-translate', 'gemini-4-live', 'gemini-3.8-live', 'gemini-3-flash-preview'],
+        'gemini-4-live': ['gemini-4-live', 'gemini-4-live-translate', 'gemini-3.8-live', 'gemini-3-flash-preview'],
+        'gemini-3.8-live': ['gemini-3.8-live', 'gemini-3.8-live-extended-thinking', 'gemini-3-flash-preview'],
+        'gemini-3.8-live-extended-thinking': ['gemini-3.8-live-extended-thinking', 'gemini-3.8-live', 'gemini-3-flash-preview'],
+        'gemini-3.5-transcribe-live': ['gemini-3.5-transcribe-live', 'gemini-3.5-live-translate', 'gemini-3-flash-preview'],
+        'gemini-3.5-live-translate': ['gemini-3.5-live-translate', 'gemini-3.5-transcribe-live', 'gemini-3-flash-preview'],
+        'gemini-3-flash-live': ['gemini-3-flash-live', 'gemini-3-flash-preview'],
+        'gemini-2.5-flash-native-audio-dialog': ['gemini-2.5-flash-native-audio-dialog', 'gemini-2.5-flash', 'gemini-3-flash-preview']
+      };
+      return aliasMap[selectedModel] || [selectedModel, 'gemini-4-live-translate', 'gemini-3-flash-preview'];
+    }
+
     async function autoTranslateToKhmerSrt() {
       const btn = document.getElementById('btnAutoTranslateSrt');
+      const selectedModel = document.getElementById('srtTranslateModelSelect')?.value || 'gemini-4-live-translate';
 
       if (btn) {
         btn.disabled = true;
-        btn.textContent = '⏳ កំពុងវិភាគវីដេអូ & បង្កើត SRT ខ្មែរ...';
+        btn.textContent = `⏳ កំពុងដំណើរការ ${selectedModel}...`;
       }
 
       try {
-        if (state.hasVideo) {
-          await captureVideoFramesForVision(4);
+        const frames = state.hasVideo ? await captureVideoFramesForVision(6) : [];
+        const apiKey = acquireGeminiApiKey();
+
+        if (apiKey && frames.length > 0) {
+          const totalDur = Math.max(4, state.videoDuration || 12);
+          const frameTimelineDesc = frames
+            .map((f, idx) => `Frame ${idx + 1} at ${f.timestamp} (${f.sec.toFixed(1)}s)`)
+            .join(', ');
+
+          const isTranscribeOnly = selectedModel === 'gemini-3.5-transcribe-live';
+          const systemInstruction = isTranscribeOnly
+            ? 'You are Gemini 3.5 Transcribe Live. Transcribe and translate the Chinese captions/dialogue from the video frames into clear Khmer .SRT subtitles. ' +
+              'Output ONLY valid .SRT format covering 00:00:00,200 up to ' + formatSrtTimestamp(totalDur) + '. Do not include markdown fences or explanations.'
+            : `You are ${selectedModel}, an expert Chinese-to-Khmer audiovisual subtitle translator. ` +
+              'Read all Chinese on-screen subtitles/captions from the provided video frames and translate them into natural, idiomatic Khmer. ' +
+              'Also tag speaker roles when clear (e.g. [ប្រុស], [ស្រី], [កូនក្មេង], [មនុស្សចាស់]). ' +
+              'Output ONLY valid .SRT format covering 00:00:00,200 up to ' + formatSrtTimestamp(totalDur) + '. Do not include markdown fences or explanations.';
+
+          const parts = [
+            {
+              text:
+                `Process the Chinese dialogue/subtitles shown across these ${frames.length} video frames (${frameTimelineDesc}; total video length ${totalDur.toFixed(1)}s) into a continuous, well-timed Khmer .SRT subtitle file.`
+            },
+            ...frames.map((f) => ({
+              inlineData: {
+                mimeType: 'image/jpeg',
+                data: f.base64
+              }
+            }))
+          ];
+
+          const candidateModels = getLiveModelCandidates(selectedModel);
+
+          for (const modelId of candidateModels) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            let attempt = 0;
+            let delayMs = 800;
+
+            while (attempt < 2) {
+              try {
+                const response = await fetch(apiUrl, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    systemInstruction: { parts: [{ text: systemInstruction }] },
+                    contents: [{ role: 'user', parts }]
+                  })
+                });
+                if (!response.ok) {
+                  throw new Error(`HTTP ${response.status}`);
+                }
+                const data = await response.json();
+                const rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const cleanedSrt = cleanGeneratedSrtResponse(rawReply);
+                const parsedCues = parseSrtContent(cleanedSrt);
+
+                if (parsedCues.length > 0) {
+                  document.getElementById('srtRawTextarea').value = cleanedSrt;
+                  const aiScriptBox = document.getElementById('aiTtsScriptInput');
+                  if (aiScriptBox) aiScriptBox.value = cleanedSrt;
+                  applySrtFromTextarea(false);
+                  showToast(`បានបង្កើត SRT ខ្មែរ (${parsedCues.length} ឃ្លា) ដោយ ${modelId}!`, '⚡', 'success');
+                  return;
+                }
+                break;
+              } catch (_) {
+                attempt += 1;
+                if (attempt < 2) {
+                  await new Promise((r) => setTimeout(r, delayMs));
+                  delayMs *= 2;
+                }
+              }
+            }
+          }
+        } else if (!apiKey) {
+          showToast(`សូមដាក់ Gemini API Key (ឬបើក API មេ) ដើម្បីប្រើ ${selectedModel} ផ្ទាល់!`, '🔑', 'warn');
         }
 
         const fallbackSrt = buildFallbackKhmerSrt(state.videoDuration || 12);
@@ -2026,7 +2066,6 @@
         let end = Math.min(chars.length, start + maxChars);
         if (end < chars.length) {
           let bestBreak = -1;
-          // Prefer natural sentence/clause endings first so words and syllables aren't clipped
           for (let i = end; i > start + Math.floor(maxChars * 0.35); i--) {
             const ch = chars[i];
             if (ch === '។' || ch === '!' || ch === '?') {
@@ -2134,7 +2173,6 @@
       return new Blob([buffer], { type: 'audio/wav' });
     }
 
-    // Build a timeline-accurate WAV buffer where each SRT cue uses its detected character role & emotion
     async function buildTimedSrtWavBlob(cues, fetchSingleSegmentBlobFn, onProgress) {
       if (!Array.isArray(cues) || cues.length === 0) return null;
 
@@ -2163,7 +2201,6 @@
           segBlobs = [];
         }
 
-        // Fallback to direct Khmer TTS if primary provider returned nothing for this cue
         if (!Array.isArray(segBlobs) || segBlobs.length === 0) {
           try {
             segBlobs = await fetchDirectKhmerSpeechBlobs(profile.cleanText, null);
@@ -2208,7 +2245,6 @@
             merged.set(part, offset);
             offset += part.length;
           }
-          // Apply character pitch/speed/emotion DSP modulation
           const styledSamples = applyCharacterDSP(
             merged,
             profile.pitchSemitones,
@@ -2216,7 +2252,6 @@
             profile.emotion
           );
 
-          // Ensure cues never overlap or get cut off even if SRT timestamps are close/identical
           const effectiveStartSec = Math.max(Number(cue.startSec) || 0, cursorSec);
           const cueDurSec = styledSamples.length / targetSampleRate;
           const cueEndAt = effectiveStartSec + cueDurSec;
@@ -2265,14 +2300,24 @@
       return pcm16ToWavBlob(pcm16, targetSampleRate, 1);
     }
 
+    function getSpeechModelCandidates(rawModelSelect) {
+      const map = {
+        'gemini-4-live': ['gemini-4-live', 'gemini-4-live-translate', 'gemini-3.8-live', 'gemini-3.8-flash-tts'],
+        'gemini-3.8-live': ['gemini-3.8-live', 'gemini-3.8-live-extended-thinking', 'gemini-3.8-flash-tts'],
+        'gemini-3.8-live-extended-thinking': ['gemini-3.8-live-extended-thinking', 'gemini-3.8-live', 'gemini-3.8-flash-tts'],
+        'gemini-3-flash-live': ['gemini-3-flash-live', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'],
+        'gemini-2.5-flash-native-audio-dialog': ['gemini-2.5-flash-native-audio-dialog', 'gemini-2.5-flash-preview-tts'],
+        'gemini-3.8-flash-tts': ['gemini-3.8-flash-tts', 'gemini-3.8-flash-preview-tts', 'gemini-4-live']
+      };
+      return map[rawModelSelect] || [rawModelSelect];
+    }
+
     async function fetchGeminiKhmerSpeechBlobs(text, profile = null, onProgress = null) {
       const segments = splitKhmerTextIntoSegments(text, 220);
       if (segments.length === 0) return [];
 
-      const rawModelSelect = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-3.8-flash-tts';
-      const candidateModels = rawModelSelect === 'gemini-3.8-flash-tts'
-        ? ['gemini-3.8-flash-tts', 'gemini-3.8-flash-preview-tts']
-        : [rawModelSelect];
+      const rawModelSelect = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-4-live';
+      const candidateModels = getSpeechModelCandidates(rawModelSelect);
       const voiceName = profile?.geminiVoice || document.getElementById('aiVoiceNameSelect')?.value || 'Aoede';
       const stylePrompt = profile?.styleInstruction || 'Read this Khmer text clearly and naturally';
       const apiKey = acquireGeminiApiKey();
@@ -2314,7 +2359,7 @@
                   body: JSON.stringify(payload)
                 });
                 if (!response.ok) {
-                  throw new Error(`Gemini TTS HTTP ${response.status}`);
+                  throw new Error(`Gemini Audio HTTP ${response.status}`);
                 }
                 const result = await response.json();
                 const part = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
@@ -2343,7 +2388,6 @@
           }
         }
 
-        // If Gemini TTS failed or had no key for this segment, fallback on the fly so later segments still play
         if (!segmentBlob) {
           const fallbackBlobs = await fetchDirectKhmerSpeechBlobs(seg, null);
           if (fallbackBlobs && fallbackBlobs.length > 0) {
@@ -2542,7 +2586,6 @@
             }
           }
         } catch (_) {
-          // Blocked by CORS or network; fallback below
         } finally {
           clearTimeout(timer);
         }
@@ -2597,7 +2640,6 @@
               }
             }
           } catch (_) {
-            // Try next endpoint
           } finally {
             clearTimeout(timer);
           }
@@ -2612,14 +2654,13 @@
     }
 
     async function resolveKhmerSpeechBlobs(text, onProgress = null) {
-      const selectedModel = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-3.8-flash-tts';
+      const selectedModel = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-4-live';
       const parsedSrtCues = parseSrtContent(text);
 
       if (typeof onProgress === 'function') {
         onProgress(5, '🔍 កំពុងវិភាគតួអង្គ និងអារម្មណ៍...');
       }
 
-      // If input contains SRT timestamps, synthesize each cue with its detected character & emotion at its exact timestamp
       if (parsedSrtCues.length > 0) {
         const fetchCueAudio = async (cueText, profile) => {
           if (selectedModel === 'ttsforfree.com') {
@@ -2742,9 +2783,7 @@
         try {
           await playSingleAudioBlob(blob);
           playedCount += 1;
-        } catch (_) {
-          // Continue to the next segment instead of aborting remaining audio segments
-        }
+        } catch (_) {}
       }
       if (playedCount === 0) {
         throw new Error('No segment could be played');
@@ -3228,25 +3267,6 @@
         showToast(`បានរក្សាទុក ${keys.length} API Key សម្រាប់ App មេរួចរាល់!`, '🔑', 'success');
         state.masterApi.unlocked = false;
         revealMasterKeysPlaintext = false;
-        masterModal?.classList.replace('flex', 'hidden');
-      });
-      masterModal?.addEventListener('click', (e) => {
-        if (e.target === masterModal) {
-          state.masterApi.unlocked = false;
-          masterModal.classList.replace('flex', 'hidden');
-        }
-      });
-      document.getElementById('btnSaveMasterApiConfig')?.addEventListener('click', () => {
-        if (!state.masterApi.unlocked) return;
-        const enabled = Boolean(document.getElementById('masterApiEnabledCheckbox')?.checked);
-        const rawLines = String(document.getElementById('masterApiKeysTextarea')?.value || '');
-        const keys = rawLines.split(/[\r\n,]+/).map((k) => k.trim()).filter(Boolean);
-        state.masterApi.enabled = enabled;
-        state.masterApi.keys = keys;
-        state.masterApi.cursor = 0;
-        saveMasterApiConfig();
-        showToast(`បានរក្សាទុក ${keys.length} API Key សម្រាប់ App មេរួចរាល់!`, '🔑', 'success');
-        state.masterApi.unlocked = false;
         masterModal?.classList.replace('flex', 'hidden');
       });
       document.getElementById('btnResetMasterApiUsage')?.addEventListener('click', () => {
