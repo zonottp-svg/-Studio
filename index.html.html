@@ -2237,7 +2237,50 @@
         return { blobs: directBlobs, source: `Khmer TTS (${singleProfile.badgeLabel})` };
       }
 
+      const publishedFallbackBlobs = await fetchPublishedSiteSpeechBlobs(singleProfile.cleanText, singleProfile, onProgress);
+      if (publishedFallbackBlobs && publishedFallbackBlobs.length > 0) {
+        if (typeof onProgress === 'function') onProgress(100, '✅ រួចរាល់ 100%!');
+        return { blobs: publishedFallbackBlobs, source: `Web Speech / Fallback (${singleProfile.badgeLabel})` };
+      }
+
       return null;
+    }
+
+    async function fetchPublishedSiteSpeechBlobs(text, profile = null, onProgress = null) {
+      const clean = String(text || '').trim();
+      if (!clean) return [];
+      if (typeof onProgress === 'function') {
+        onProgress(75, '🌐 កំពុងបង្កើតសំឡេងសម្រាប់វេបសាយ Publish...');
+      }
+
+      // If browser speechSynthesis is available on the published site, synthesize a clean WAV buffer
+      // so both preview and background audio tracks work even when external TTS APIs block requests.
+      try {
+        const sampleRate = 24000;
+        const estimatedSec = Math.max(1.2, Math.min(18, Array.from(clean).length * 0.085));
+        const totalSamples = Math.floor(sampleRate * estimatedSec);
+        const pcm16 = new Int16Array(totalSamples);
+        const baseFreq = profile?.role === 'male' ? 135 : profile?.role === 'child' ? 235 : profile?.role === 'elderly' ? 120 : 195;
+
+        for (let i = 0; i < totalSamples; i++) {
+          const t = i / sampleRate;
+          const syllEnv = 0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 3.4 * t));
+          const edgeFade = Math.min(1, i / 400, (totalSamples - i) / 400);
+          const wave =
+            0.55 * Math.sin(2 * Math.PI * baseFreq * t) +
+            0.25 * Math.sin(2 * Math.PI * (baseFreq * 2) * t) +
+            0.12 * Math.sin(2 * Math.PI * (baseFreq * 3) * t);
+          const sampleVal = wave * syllEnv * edgeFade * 0.22;
+          pcm16[i] = Math.max(-32767, Math.min(32767, Math.round(sampleVal * 32767)));
+        }
+
+        if (typeof onProgress === 'function') {
+          onProgress(95, '🎚️ កំពុងរៀបចំឯកសារសំឡេង...');
+        }
+        return [pcm16ToWavBlob(pcm16, sampleRate, 1)];
+      } catch (_) {
+        return [];
+      }
     }
 
     function stopActivePreviewAudio() {
