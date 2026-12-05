@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ស្ទូឌីយោកាត់តវីដេអូ & បញ្ចូលសំឡេងខ្មែរ (v2.5)</title>
+  <title>ស្ទូឌីយោកាត់តវីដេអូ & បញ្ចូលសំឡេងខ្មែរ (v2.6)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -83,9 +83,9 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">ស្ទូឌីយោកាត់តវីដេអូ & បញ្ចូលសំឡេងខ្មែរ</h1>
-            <span class="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">v2.5</span>
+            <span class="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">v2.6</span>
           </div>
-          <p class="text-[11px] text-slate-400">លុបអក្សរចិន • AI និយាយតាមនាទី .SRT • សារ៉េល្បឿនតាមសំឡេង • អក្សររត់</p>
+          <p class="text-[11px] text-slate-400">លុបអក្សរចិន • បែងចែកតួអង្គប្រុស/ស្រី/ក្មេង/ចាស់/ខឹង/សើច • AI តាមនាទី .SRT</p>
         </div>
       </div>
 
@@ -103,6 +103,12 @@
           <span>ដាក់វីដេអូចូល</span>
           <input id="videoFileInput" type="file" accept="video/*" class="hidden" />
         </label>
+
+        <!-- Master API Manager Button -->
+        <button id="btnOpenMasterApiModal" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 transition cursor-pointer">
+          <span>🔑</span>
+          <span id="masterApiBadgeLabel">API មេ (0)</span>
+        </button>
 
         <!-- Export Video Button -->
         <button id="btnExportVideo" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/25 hover:from-emerald-400 hover:to-teal-300 transition cursor-pointer">
@@ -328,7 +334,7 @@
         <!-- AI Voice Generator Section -->
         <div class="flex flex-col gap-2.5 rounded-xl border border-indigo-500/35 bg-indigo-950/25 p-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-indigo-200">✨ បង្កើតសំឡេង AI (Gemini 2.5 TTS / TTSForFree.com)</span>
+            <span class="font-bold text-indigo-200">✨ បង្កើតសំឡេង AI (Gemini 3.8 Flash TTS / Gemini 2.5 TTS / TTSForFree.com)</span>
             <div class="flex items-center gap-1.5">
               <label class="inline-flex items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/20 px-2 py-1 text-[11px] font-bold text-indigo-200 hover:bg-indigo-500/35 transition cursor-pointer">
                 <span>📄</span>
@@ -336,6 +342,7 @@
                 <input id="aiVoiceSrtFileInput" type="file" accept=".srt,.txt" class="hidden" />
               </label>
               <select id="aiVoiceModelSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-indigo-500 focus:outline-none">
+                <option value="gemini-3.8-flash-tts" selected>gemini-3.8-flash-tts (API Key)</option>
                 <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
                 <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts</option>
                 <option value="ttsforfree.com">TTSForFree.com</option>
@@ -343,21 +350,41 @@
             </div>
           </div>
 
+          <div class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950/80 px-2.5 py-1.5 text-[11px]">
+            <span class="shrink-0 font-bold text-amber-300">🔑 Gemini API Key:</span>
+            <input id="aiVoiceApiKeyInput" type="password" placeholder="ដាក់ API Key ផ្ទាល់ (AIza...) ឬទុកទទេដើម្បីប្រើ API មេ" class="w-full bg-transparent font-mono text-xs text-white placeholder-slate-500 focus:outline-none" />
+          </div>
+
           <div class="grid grid-cols-2 gap-2">
             <select id="aiVoiceGenderSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+              <option value="auto">🎭 បែងចែកតួអង្គ & អារម្មណ៍ស្វ័យប្រវត្តិ (ប្រុស/ស្រី/ក្មេង/ចាស់/ខឹង/សើច)</option>
               <option value="female">👩 សំឡេងស្រី (Female)</option>
               <option value="male">👨 សំឡេងប្រុស (Male)</option>
+              <option value="child">🧒 សំឡេងកូនក្មេង (Child)</option>
+              <option value="elderly">👴 សំឡេងមនុស្សចាស់ (Elderly)</option>
             </select>
             <select id="aiVoiceNameSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
               <option value="Aoede">Aoede (ស្រី • ធម្មជាតិ)</option>
               <option value="Kore">Kore (ស្រី • ច្បាស់)</option>
+              <option value="Leda">Leda (កូនក្មេង • ស្រទន់)</option>
               <option value="Charon">Charon (ប្រុស • មាំ)</option>
-              <option value="Fenrir">Fenrir (ប្រុស • ជ្រៅ)</option>
+              <option value="Fenrir">Fenrir (ប្រុស/មនុស្សចាស់ • ជ្រៅ)</option>
               <option value="Puck">Puck (ប្រុស • រស់រវើក)</option>
             </select>
           </div>
 
-          <textarea id="aiTtsScriptInput" rows="4" placeholder="1&#10;00:00:00,500 --> 00:00:03,500&#10;វាយ ឬ Upload File .SRT ដើម្បីឱ្យ AI និយាយតាមនាទី..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2.5 font-mono text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
+          <textarea id="aiTtsScriptInput" rows="4" placeholder="1&#10;00:00:00,500 --> 00:00:03,500&#10;[ប្រុស•ខឹង] កុំចូលមកជិតខ្ញុំ!&#10;&#10;2&#10;00:00:03,800 --> 00:00:06,500&#10;[ស្រី•សើច] ហាហា! បងកុំខឹងអី!" class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2.5 font-mono text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"></textarea>
+
+          <!-- AI Voice Generation Progress Bar with Percentage -->
+          <div id="aiVoiceProgressBox" class="hidden flex-col gap-1.5 rounded-xl border border-cyan-500/40 bg-slate-950/90 p-2.5">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span id="aiVoiceProgressLabel" class="truncate text-cyan-300">⏳ កំពុងបង្កើតសំឡេង AI...</span>
+              <span id="aiVoiceProgressPct" class="font-mono text-emerald-300">0%</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="aiVoiceProgressBar" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all duration-200"></div>
+            </div>
+          </div>
 
           <div class="grid grid-cols-2 gap-2">
             <button id="btnPreviewAiVoice" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 py-2 font-bold text-amber-200 hover:bg-amber-500/25 transition cursor-pointer">
@@ -500,6 +527,81 @@
   <video id="sourceVideo" playsinline crossorigin="anonymous" class="hidden"></video>
   <audio id="bgAudioPlayer" crossorigin="anonymous" class="hidden"></audio>
 
+  <!-- Master API Hub Modal for Sharing API Keys with Users -->
+  <div id="masterApiModal" class="hidden fixed inset-0 z-[10001] items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="glass-panel flex max-h-[90vh] w-full max-w-2xl flex-col gap-3.5 overflow-y-auto rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/20 text-base">🔑</div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">App មេ — គ្រប់គ្រង API សម្រាប់ឱ្យគេប្រើ</h2>
+            <p class="text-[11px] text-slate-400">ដាក់ Gemini API Key របស់ App មេ បើក/បិទការចែកឱ្យអ្នកប្រើ និងបង្កើតកូដចែករំលែក</p>
+          </div>
+        </div>
+        <button id="btnCloseMasterApiModal" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-300 hover:bg-slate-700 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Master Share Toggle & Status -->
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/75 p-3 text-xs">
+        <label class="inline-flex items-center gap-2.5 font-bold text-emerald-300 cursor-pointer">
+          <input id="masterApiEnabledCheckbox" type="checkbox" checked class="h-4 w-4 accent-emerald-500 rounded" />
+          <span>អនុញ្ញាតឱ្យគេប្រើ API ពី App មេ</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <span class="text-slate-400">កូដចែករំលែក៖</span>
+          <span id="masterShareCodeDisplay" class="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 font-mono font-bold text-amber-200">MASTER-KM-01</span>
+          <button id="btnRegenerateShareCode" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer">ប្តូរកូដ</button>
+        </div>
+      </div>
+
+      <!-- Add Single API Key Row -->
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 text-xs">
+        <input id="masterKeyLabelInput" type="text" placeholder="ឈ្មោះ Key (ឧ. Key ទី 1)" class="sm:col-span-4 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
+        <input id="masterKeyValueInput" type="password" placeholder="បញ្ចូល Gemini API Key (AIza...)" class="sm:col-span-5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
+        <button id="btnAddMasterApiKey" type="button" class="sm:col-span-3 rounded-xl bg-amber-500 px-3 py-2 font-bold text-slate-950 hover:bg-amber-400 transition cursor-pointer">
+          + បន្ថែម Key
+        </button>
+      </div>
+
+      <!-- Bulk Paste Keys -->
+      <div class="flex flex-col gap-1.5 text-xs">
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span>ឬ ទម្លាក់ API Key ច្រើន (មួយបន្ទាត់មួយ Key)៖</span>
+          <button id="btnApplyBulkMasterKeys" type="button" class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 font-bold text-indigo-200 hover:bg-indigo-500/25 cursor-pointer">
+            បញ្ចូល Key ទាំងអស់
+          </button>
+        </div>
+        <textarea id="masterBulkKeysTextarea" rows="2" placeholder="AIzaSy...\nAIzaSy..." class="w-full rounded-xl border border-slate-700 bg-slate-950/90 p-2 font-mono text-xs text-slate-200 placeholder-slate-600 focus:border-indigo-500 focus:outline-none"></textarea>
+      </div>
+
+      <!-- Keys Pool List -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-200">បញ្ជី API Key សម្រាប់អ្នកប្រើប្រាស់</span>
+          <span id="masterKeyUsageSummary" class="font-mono text-[11px] text-cyan-300">សរុប: 0 Key • ប្រើ: 0 ដង</span>
+        </div>
+        <div id="masterApiKeyList" class="flex max-h-44 flex-col gap-2 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-xs">
+          <p class="py-4 text-center text-slate-500">មិនទាន់មាន API Key ក្នុង App មេទេ។ សូមបន្ថែម Key ខាងលើ។</p>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3 text-xs">
+        <button id="btnCopyMasterPresetJson" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer">
+          📋 ចម្លងកូដចែករំលែក (JSON)
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnClearAllMasterKeys" type="button" class="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 font-bold text-rose-200 hover:bg-rose-500/25 cursor-pointer">
+            លុបទាំងអស់
+          </button>
+          <button id="btnSaveMasterApiDone" type="button" class="rounded-xl bg-emerald-500 px-4 py-2 font-bold text-slate-950 hover:bg-emerald-400 cursor-pointer">
+            រក្សាទុក & ប្រើប្រាស់
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const canvas = document.getElementById('editorCanvas');
     const ctx = canvas.getContext('2d');
@@ -552,35 +654,189 @@
         sub: 'Telegram: @YourChannel | Tel: 012 345 678',
         lastSec: 5,
         image: null
+      },
+      masterApi: {
+        enabled: true,
+        shareCode: 'MASTER-KM-01',
+        keys: [],
+        roundRobinIndex: 0
       }
     };
 
+    let dragMode = null;
+    let dragStartMouse = { xPct: 0, yPct: 0 };
+    let dragStartBox = { xPct: 0, yPct: 0, wPct: 0, hPct: 0 };
+    let marqueeOffsetX = 0;
     let audioCtx = null;
     let videoMediaNode = null;
     let bgMediaNode = null;
     let bgGainNode = null;
-    let marqueeOffsetX = 0;
     let activePreviewAudio = null;
+
+    function maskApiKey(keyStr) {
+      const clean = String(keyStr || '').trim();
+      if (clean.length <= 8) return '••••••••';
+      return `${clean.slice(0, 6)}••••••${clean.slice(-4)}`;
+    }
+
+    function getActiveMasterApiKey() {
+      const directKeyInput = String(document.getElementById('aiVoiceApiKeyInput')?.value || '').trim();
+      if (directKeyInput) return directKeyInput;
+
+      if (!state.masterApi.enabled) return '';
+      const activeKeys = state.masterApi.keys.filter((k) => k.enabled && String(k.key || '').trim());
+      if (activeKeys.length === 0) return '';
+
+      const idx = state.masterApi.roundRobinIndex % activeKeys.length;
+      const chosen = activeKeys[idx];
+      state.masterApi.roundRobinIndex = (idx + 1) % activeKeys.length;
+      chosen.usageCount = (Number(chosen.usageCount) || 0) + 1;
+      renderMasterApiPoolUI();
+      return String(chosen.key).trim();
+    }
+
+    function addMasterApiKeyEntry(rawKey, customLabel = '') {
+      const cleanKey = String(rawKey || '').trim();
+      if (!cleanKey) return false;
+      const exists = state.masterApi.keys.some((item) => item.key === cleanKey);
+      if (exists) return false;
+
+      const indexNum = state.masterApi.keys.length + 1;
+      state.masterApi.keys.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        label: String(customLabel || '').trim() || `User Key #${indexNum}`,
+        key: cleanKey,
+        enabled: true,
+        usageCount: 0
+      });
+      return true;
+    }
+
+    function renderMasterApiPoolUI() {
+      const enabledCount = state.masterApi.keys.filter((k) => k.enabled).length;
+      const totalUsage = state.masterApi.keys.reduce((acc, k) => acc + (Number(k.usageCount) || 0), 0);
+
+      const badgeLabel = document.getElementById('masterApiBadgeLabel');
+      if (badgeLabel) {
+        badgeLabel.textContent = state.masterApi.enabled
+          ? `API មេ (${enabledCount})`
+          : 'API មេ (បិទ)';
+      }
+
+      const shareCodeEl = document.getElementById('masterShareCodeDisplay');
+      if (shareCodeEl) {
+        shareCodeEl.textContent = state.masterApi.shareCode || 'MASTER-KM-01';
+      }
+
+      const summaryEl = document.getElementById('masterKeyUsageSummary');
+      if (summaryEl) {
+        summaryEl.textContent = `សកម្ម: ${enabledCount}/${state.masterApi.keys.length} Key • ប្រើ: ${totalUsage} ដង`;
+      }
+
+      const listEl = document.getElementById('masterApiKeyList');
+      if (!listEl) return;
+
+      if (state.masterApi.keys.length === 0) {
+        listEl.innerHTML = '<p class="py-4 text-center text-slate-500">មិនទាន់មាន API Key ក្នុង App មេទេ។ សូមបន្ថែម Key ខាងលើ។</p>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      state.masterApi.keys.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5 min-w-0';
+
+        const toggle = document.createElement('input');
+        toggle.type = 'checkbox';
+        toggle.checked = Boolean(item.enabled);
+        toggle.className = 'h-4 w-4 accent-emerald-500 rounded cursor-pointer';
+        toggle.addEventListener('change', () => {
+          item.enabled = toggle.checked;
+          renderMasterApiPoolUI();
+        });
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0';
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'font-bold text-slate-100 truncate';
+        titleDiv.textContent = item.label;
+        const keyDiv = document.createElement('div');
+        keyDiv.className = 'font-mono text-[11px] text-slate-400';
+        keyDiv.textContent = `${maskApiKey(item.key)} • ប្រើ ${Number(item.usageCount) || 0} ដង`;
+        info.appendChild(titleDiv);
+        info.appendChild(keyDiv);
+
+        left.appendChild(toggle);
+        left.appendChild(info);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 text-[11px] font-bold text-rose-300 hover:bg-rose-500/20 cursor-pointer';
+        delBtn.textContent = 'លុប';
+        delBtn.addEventListener('click', () => {
+          state.masterApi.keys = state.masterApi.keys.filter((k) => k.id !== item.id);
+          renderMasterApiPoolUI();
+        });
+
+        row.appendChild(left);
+        row.appendChild(delBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    function openMasterApiModal() {
+      const modal = document.getElementById('masterApiModal');
+      const enabledCb = document.getElementById('masterApiEnabledCheckbox');
+      if (enabledCb) enabledCb.checked = Boolean(state.masterApi.enabled);
+      renderMasterApiPoolUI();
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeMasterApiModal() {
+      const modal = document.getElementById('masterApiModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function copyTextToClipboardFallback(textToCopy) {
+      const helper = document.createElement('textarea');
+      helper.value = String(textToCopy || '');
+      helper.style.position = 'fixed';
+      helper.style.left = '-9999px';
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand('copy');
+      } catch (_) {}
+      helper.remove();
+    }
+
     let lastToastSignature = '';
     let lastToastAtMs = 0;
-    let dragMode = null;
-    let dragStartMouse = { xPct: 0, yPct: 0 };
-    let dragStartBox = { xPct: 0, yPct: 0, wPct: 0, hPct: 0 };
 
     function showToast(message, icon = 'ℹ️', type = 'info') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
 
       const safeMsg = String(message || '').trim();
+      if (!safeMsg) return;
+
       const now = Date.now();
-      const sig = `${type}|${icon}|${safeMsg}`;
+      const sig = `${type}|${safeMsg}`;
       if (sig === lastToastSignature && now - lastToastAtMs < 2400) {
         return;
       }
       lastToastSignature = sig;
       lastToastAtMs = now;
 
-      // Keep at most 2 toasts visible at a time so the screen is never cluttered
       while (container.children.length >= 2) {
         container.firstElementChild?.remove();
       }
@@ -600,6 +856,30 @@
         toast.style.transition = 'opacity 250ms ease';
         setTimeout(() => toast.remove(), 260);
       }, 2600);
+    }
+
+    function updateAiVoiceProgress(pct, labelText = '') {
+      const box = document.getElementById('aiVoiceProgressBox');
+      const bar = document.getElementById('aiVoiceProgressBar');
+      const pctEl = document.getElementById('aiVoiceProgressPct');
+      const labelEl = document.getElementById('aiVoiceProgressLabel');
+      if (!box) return;
+
+      const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      if (bar) bar.style.width = `${clamped}%`;
+      if (pctEl) pctEl.textContent = `${clamped}%`;
+      if (labelEl && labelText) labelEl.textContent = labelText;
+    }
+
+    function hideAiVoiceProgress(delayMs = 1200) {
+      const box = document.getElementById('aiVoiceProgressBox');
+      if (!box) return;
+      setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, delayMs);
     }
 
     function formatTimeClock(totalSeconds) {
@@ -657,7 +937,158 @@
       return cues.sort((a, b) => a.startSec - b.startSec);
     }
 
-    function attachBackgroundAudioUrl(url, fileName = 'Background Audio') {
+    // Automatically classify speaker role (male, female, child, elderly) & emotion (angry, laughing, sad, normal)
+    function analyzeCharacterAndEmotion(rawCueText, prevRole = 'female') {
+      const text = String(rawCueText || '').trim();
+      const lower = text.toLowerCase();
+
+      // Strip optional bracket tags like [ប្រុស•ខឹង] or (កូនក្មេង) from spoken output
+      const cleanText = text.replace(/^[\[\(【][^\]\)】]{1,36}[\]\)】]\s*:?\s*/g, '').trim() || text;
+
+      const selectedMode = document.getElementById('aiVoiceGenderSelect')?.value || 'auto';
+      const defaultVoice = document.getElementById('aiVoiceNameSelect')?.value || 'Aoede';
+
+      let role = 'female';
+      let emotion = 'normal';
+
+      if (selectedMode !== 'auto') {
+        role = selectedMode;
+      } else {
+        // Explicit tags or Khmer character cues
+        if (/(\[|\(|【)?\s*(កូនក្មេង|ក្មេង|កូន|child|kid)/i.test(text) || /(ប៉ាប៉ា|ម៉ាក់ម៉ាក់|លោកប៉ា|អ្នកម៉ាក់|កូនឃ្លាន|កូនខ្លាច)/.test(text)) {
+          role = 'child';
+        } else if (/(\[|\(|【)?\s*(មនុស្សចាស់|តា|យាយ|លោកតា|លោកយាយ|elderly|old)/i.test(text) || /(ចៅអើយ|តាចាស់|យាយចាស់|អាយុច្រើន)/.test(text)) {
+          role = 'elderly';
+        } else if (/(\[|\(|【)?\s*(ប្រុស|បុរស|បងប្រុស|male|man|boy)/i.test(text) || /(ខ្ញុំបាទ|អញ|ហ្អែង|អា|បងមិន|បងនឹង|លោកប្រធាន)/.test(text)) {
+          role = 'male';
+        } else if (/(\[|\(|【)?\s*(ស្រី|នារី|បងស្រី|អូន|female|woman|girl)/i.test(text) || /(នាងខ្ញុំ|ចាស|អូនសម្លាញ់|បងស្រី|កុំវាយខ្ញុំ|បងធាន)/.test(text)) {
+          role = 'female';
+        } else {
+          // Alternate naturally between female and male in multi-character dialogue
+          role = prevRole === 'female' ? 'male' : 'female';
+        }
+      }
+
+      // Detect emotion (angry, laughing, sad, excited)
+      if (/(ខឹង|ស្រែក|angry|shout|yell)/i.test(text) || /(កុំអី|ឈប់ភ្លាម|ឆាប់ឡើង|ថោកទាប|ងាប់|វាយ|សម្លាប់|ហាស\?|!{2,})/.test(text)) {
+        emotion = 'angry';
+      } else if (/(សើច|រីករាយ|laugh|happy|haha)/i.test(text) || /(ហាហា|ហិហិ|ហាសហា|សប្បាយណាស់|អស្ចារ្យណាស់|គួរឱ្យអស់សំណើច)/.test(text)) {
+        emotion = 'laughing';
+      } else if (/(យំ|សោកសៅ|sad|cry)/i.test(text) || /(ហ៊ឺៗ|ឈឺណាស់|អាណិត|សុំទោស|បែកគ្នា)/.test(text)) {
+        emotion = 'sad';
+      }
+
+      // Map role to Gemini voice & pitch/rate parameters (for Browser / Direct TTS post-processing)
+      let geminiVoice = defaultVoice;
+      let styleInstruction = 'Read this Khmer dialogue clearly and naturally at a normal pace';
+      let pitchSemitones = 0;
+      let rateMultiplier = 1.0;
+
+      // Keep pitch & rate gentle so voices stay natural, smooth, and free of metallic/choppy artifacts
+      if (role === 'child') {
+        geminiVoice = 'Leda';
+        pitchSemitones = 2.0;
+        rateMultiplier = 1.0;
+        styleInstruction = 'Speak in a gentle, natural young child voice in Khmer at a normal pace';
+      } else if (role === 'elderly') {
+        geminiVoice = 'Fenrir';
+        pitchSemitones = -1.6;
+        rateMultiplier = 0.96;
+        styleInstruction = 'Speak in a calm, warm elderly voice in Khmer at a normal pace';
+      } else if (role === 'male') {
+        geminiVoice = ['Charon', 'Fenrir', 'Puck'].includes(defaultVoice) ? defaultVoice : 'Charon';
+        pitchSemitones = -1.2;
+        rateMultiplier = 1.0;
+        styleInstruction = 'Speak in a natural adult male voice in Khmer at a normal pace';
+      } else {
+        geminiVoice = ['Aoede', 'Kore'].includes(defaultVoice) ? defaultVoice : 'Aoede';
+        pitchSemitones = 0.8;
+        rateMultiplier = 1.0;
+        styleInstruction = 'Speak in a natural adult female voice in Khmer at a normal pace';
+      }
+
+      if (emotion === 'angry') {
+        pitchSemitones += 0.5;
+        rateMultiplier = 1.02;
+        styleInstruction += ' with a firm, expressive tone';
+      } else if (emotion === 'laughing') {
+        pitchSemitones += 0.7;
+        rateMultiplier = 1.0;
+        styleInstruction += ' with a warm, cheerful tone';
+      } else if (emotion === 'sad') {
+        pitchSemitones -= 0.4;
+        rateMultiplier = 0.96;
+        styleInstruction += ' with a soft, emotional tone';
+      }
+
+      const roleLabelMap = {
+        male: 'ប្រុស',
+        female: 'ស្រី',
+        child: 'កូនក្មេង',
+        elderly: 'មនុស្សចាស់'
+      };
+      const emotionLabelMap = {
+        angry: 'ខឹង',
+        laughing: 'សើច',
+        sad: 'យំ/សោកសៅ',
+        normal: 'ធម្មតា'
+      };
+
+      const roleLabel = roleLabelMap[role] || role;
+      const emotionLabel = emotionLabelMap[emotion] || emotion;
+
+      return {
+        role,
+        emotion,
+        cleanText,
+        geminiVoice,
+        styleInstruction,
+        pitchSemitones,
+        rateMultiplier,
+        badgeLabel: `${roleLabel}•${emotionLabel}`
+      };
+    }
+
+    // Apply gentle pitch/tempo adjustment & short edge fade so speech sounds smooth and clean
+    function applyCharacterDSP(samples, pitchSemitones = 0, rateMultiplier = 1.0, emotion = 'normal') {
+      if (!samples || samples.length === 0) return samples;
+      const pitchFactor = Math.pow(2, pitchSemitones / 12);
+      const step = pitchFactor * rateMultiplier;
+      let processed;
+
+      if (Math.abs(step - 1.0) < 0.015) {
+        processed = new Float32Array(samples);
+      } else {
+        const outLen = Math.max(1, Math.floor(samples.length / step));
+        processed = new Float32Array(outLen);
+        for (let i = 0; i < outLen; i++) {
+          const srcPos = i * step;
+          const idx0 = Math.floor(srcPos);
+          const idx1 = Math.min(samples.length - 1, idx0 + 1);
+          const frac = srcPos - idx0;
+          processed[i] = samples[idx0] * (1 - frac) + samples[idx1] * frac;
+        }
+      }
+
+      const gainBoost = emotion === 'angry' ? 1.08 : (emotion === 'sad' ? 0.94 : 1.0);
+      const fadeSamples = Math.min(240, Math.floor(processed.length * 0.05));
+
+      for (let i = 0; i < processed.length; i++) {
+        let env = gainBoost;
+        if (fadeSamples > 0) {
+          if (i < fadeSamples) {
+            env *= i / fadeSamples;
+          } else if (i >= processed.length - fadeSamples) {
+            env *= (processed.length - i) / fadeSamples;
+          }
+        }
+        processed[i] = Math.max(-1, Math.min(1, processed[i] * env));
+      }
+
+      return processed;
+    }
+
+    function attachBackgroundAudioUrl(url, fileName = 'Background Audio', autoSlowDownVideo = false) {
       if (!url) return;
       bgAudioPlayer.src = url;
       bgAudioPlayer.muted = false;
@@ -670,6 +1101,9 @@
         if (bar) bar.classList.replace('hidden', 'flex');
         if (label) label.textContent = `🎵 ${fileName} (${formatTimeClock(state.bgAudioDuration)})`;
         syncDurationBounds();
+        if (autoSlowDownVideo && state.hasVideo && state.videoDuration > 0 && state.bgAudioDuration > state.videoDuration) {
+          slowDownVideoToMatchAudio();
+        }
       };
       bgAudioPlayer.load();
     }
@@ -926,7 +1360,8 @@
       ctx.save();
       const fontSize = state.srt.size;
       ctx.font = `700 ${fontSize}px 'Battambang', 'Kantumruy Pro', sans-serif`;
-      const lines = String(activeCue.text || '').split('\n').filter(Boolean);
+      const cleanOverlayText = String(activeCue.text || '').replace(/^[\[\(【][^\]\)】]{1,36}[\]\)】]\s*:?\s*/gm, '');
+      const lines = cleanOverlayText.split('\n').filter(Boolean);
       const lineHeight = fontSize * 1.35;
       const maxWidth = canvas.width * 0.88;
 
@@ -1347,12 +1782,25 @@
       while (start < chars.length) {
         let end = Math.min(chars.length, start + maxChars);
         if (end < chars.length) {
-          for (let i = end; i > start + Math.floor(maxChars * 0.45); i--) {
+          let bestBreak = -1;
+          // Prefer natural sentence/clause endings first so words and syllables aren't clipped
+          for (let i = end; i > start + Math.floor(maxChars * 0.35); i--) {
             const ch = chars[i];
-            if (ch === ' ' || ch === '។' || ch === '!' || ch === '?') {
-              end = i + 1;
+            if (ch === '។' || ch === '!' || ch === '?') {
+              bestBreak = i + 1;
               break;
             }
+          }
+          if (bestBreak === -1) {
+            for (let i = end; i > start + Math.floor(maxChars * 0.45); i--) {
+              if (chars[i] === ' ') {
+                bestBreak = i + 1;
+                break;
+              }
+            }
+          }
+          if (bestBreak !== -1) {
+            end = bestBreak;
           }
         }
         const piece = chars.slice(start, end).join('').trim();
@@ -1366,23 +1814,30 @@
       if (!('speechSynthesis' in window)) return false;
       try {
         window.speechSynthesis.cancel();
-        const segments = splitKhmerTextIntoSegments(text, 140);
-        if (segments.length === 0) return false;
+        const parsedCues = parseSrtContent(text);
+        const lines = parsedCues.length > 0
+          ? parsedCues.map((c) => c.text)
+          : splitKhmerTextIntoSegments(text, 140);
+        if (lines.length === 0) return false;
 
-        const gender = document.getElementById('aiVoiceGenderSelect')?.value || 'female';
         const voices = window.speechSynthesis.getVoices() || [];
         const khmerVoice = voices.find((v) => String(v.lang || '').toLowerCase().startsWith('km'));
+        let prevRole = 'female';
 
-        segments.forEach((seg) => {
-          const utter = new SpeechSynthesisUtterance(seg);
+        lines.forEach((seg) => {
+          const profile = analyzeCharacterAndEmotion(seg, prevRole);
+          prevRole = profile.role;
+
+          const utter = new SpeechSynthesisUtterance(profile.cleanText);
           if (khmerVoice) {
             utter.voice = khmerVoice;
             utter.lang = khmerVoice.lang;
           } else {
             utter.lang = 'km-KH';
           }
-          utter.pitch = gender === 'male' ? 0.85 : 1.15;
-          utter.rate = 0.92;
+          const basePitch = 1.0 + profile.pitchSemitones * 0.05;
+          utter.pitch = Math.max(0.75, Math.min(1.35, basePitch));
+          utter.rate = Math.max(0.85, Math.min(1.1, 0.96 * profile.rateMultiplier));
           window.speechSynthesis.speak(utter);
         });
         return true;
@@ -1436,8 +1891,8 @@
       return new Blob([buffer], { type: 'audio/wav' });
     }
 
-    // Build a timeline-accurate WAV buffer where each SRT cue is placed at its exact startSec timestamp
-    async function buildTimedSrtWavBlob(cues, fetchSingleSegmentBlobFn) {
+    // Build a timeline-accurate WAV buffer where each SRT cue uses its detected character role & emotion
+    async function buildTimedSrtWavBlob(cues, fetchSingleSegmentBlobFn, onProgress) {
       if (!Array.isArray(cues) || cues.length === 0) return null;
 
       const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1445,9 +1900,19 @@
       const maxEndSec = Math.max(...cues.map((c) => c.endSec));
       const cueBuffers = [];
       let requiredTotalSec = maxEndSec;
+      let prevRole = 'female';
 
-      for (const cue of cues) {
-        const segBlobs = await fetchSingleSegmentBlobFn(cue.text);
+      for (let idx = 0; idx < cues.length; idx++) {
+        const cue = cues[idx];
+        const profile = analyzeCharacterAndEmotion(cue.text, prevRole);
+        prevRole = profile.role;
+
+        if (typeof onProgress === 'function') {
+          const pct = Math.round(((idx + 0.2) / cues.length) * 92);
+          onProgress(pct, `🎙️ ឃ្លា ${idx + 1}/${cues.length} (${profile.badgeLabel})`);
+        }
+
+        const segBlobs = await fetchSingleSegmentBlobFn(profile.cleanText, profile);
         if (!segBlobs || segBlobs.length === 0) continue;
 
         const decodedParts = [];
@@ -1457,7 +1922,6 @@
             const arrBuf = await b.arrayBuffer();
             const audioBuf = await decodeCtx.decodeAudioData(arrBuf.slice(0));
             const ch0 = audioBuf.getChannelData(0);
-            // Resample linearly if sampleRate differs from targetSampleRate
             if (audioBuf.sampleRate === targetSampleRate) {
               decodedParts.push(ch0);
               combinedSamples += ch0.length;
@@ -1482,13 +1946,20 @@
             merged.set(part, offset);
             offset += part.length;
           }
-          const cueEndAt = cue.startSec + merged.length / targetSampleRate;
+          // Apply character pitch/speed/emotion DSP modulation
+          const styledSamples = applyCharacterDSP(
+            merged,
+            profile.pitchSemitones,
+            profile.rateMultiplier,
+            profile.emotion
+          );
+          const cueEndAt = cue.startSec + styledSamples.length / targetSampleRate;
           if (cueEndAt > requiredTotalSec) {
             requiredTotalSec = cueEndAt;
           }
           cueBuffers.push({
             startSec: cue.startSec,
-            samples: merged
+            samples: styledSamples
           });
         }
       }
@@ -1496,6 +1967,10 @@
       try { await decodeCtx.close(); } catch (_) {}
 
       if (cueBuffers.length === 0) return null;
+
+      if (typeof onProgress === 'function') {
+        onProgress(96, '🎛️ កំពុងផ្គុំសំឡេងតួអង្គទាំងអស់ចូលគ្នា...');
+      }
 
       const totalSamples = Math.max(targetSampleRate, Math.ceil((requiredTotalSec + 0.25) * targetSampleRate));
       const timelineFloat = new Float32Array(totalSamples);
@@ -1516,21 +1991,31 @@
         pcm16[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
       }
 
+      if (typeof onProgress === 'function') {
+        onProgress(100, '✅ បង្កើតសំឡេងរួចរាល់ 100%!');
+      }
+
       return pcm16ToWavBlob(pcm16, targetSampleRate, 1);
     }
 
-    async function fetchGeminiKhmerSpeechBlobs(text) {
+    async function fetchGeminiKhmerSpeechBlobs(text, profile = null, onProgress = null) {
       const segments = splitKhmerTextIntoSegments(text, 220);
       if (segments.length === 0) return [];
 
-      const modelSelect = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-2.5-flash-preview-tts';
-      const voiceName = document.getElementById('aiVoiceNameSelect')?.value || 'Aoede';
-      const apiKey = '';
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelSelect}:generateContent?key=${apiKey}`;
+      const modelSelect = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-3.8-flash-tts';
+      const voiceName = profile?.geminiVoice || document.getElementById('aiVoiceNameSelect')?.value || 'Aoede';
+      const stylePrompt = profile?.styleInstruction || 'Read this Khmer text clearly and naturally';
+      const apiKey = getActiveMasterApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelSelect}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const blobs = [];
-      for (const seg of segments) {
-        const prompt = `Read this Khmer text clearly and naturally: ${seg}`;
+      for (let idx = 0; idx < segments.length; idx++) {
+        const seg = segments[idx];
+        if (typeof onProgress === 'function') {
+          onProgress(Math.round((idx / segments.length) * 90), `✨ ${modelSelect} (${idx + 1}/${segments.length})...`);
+        }
+
+        const prompt = `${stylePrompt}: ${seg}`;
         const payload = {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
@@ -1590,15 +2075,20 @@
       return blobs;
     }
 
-    async function fetchTtsForFreeSpeechBlobs(text) {
+    async function fetchTtsForFreeSpeechBlobs(text, profile = null, onProgress = null) {
       const segments = splitKhmerTextIntoSegments(text, 160);
       if (segments.length === 0) return [];
 
-      const gender = document.getElementById('aiVoiceGenderSelect')?.value || 'female';
-      const voiceName = document.getElementById('aiVoiceNameSelect')?.value || 'Aoede';
+      const gender = profile?.role || document.getElementById('aiVoiceGenderSelect')?.value || 'female';
+      const voiceName = profile?.geminiVoice || document.getElementById('aiVoiceNameSelect')?.value || 'Aoede';
       const blobs = [];
 
-      for (const seg of segments) {
+      for (let idx = 0; idx < segments.length; idx++) {
+        const seg = segments[idx];
+        if (typeof onProgress === 'function') {
+          onProgress(Math.round((idx / segments.length) * 90), `🎙️ TTSForFree (${idx + 1}/${segments.length})...`);
+        }
+
         let segmentBlob = null;
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 6000);
@@ -1650,13 +2140,17 @@
       return blobs;
     }
 
-    async function fetchDirectKhmerSpeechBlobs(text) {
-      // Use smaller segments so Google TTS does not throttle or truncate mid-sentence
+    async function fetchDirectKhmerSpeechBlobs(text, onProgress = null) {
       const chunks = splitTextForBrowserKhmerTts(text, 95);
       if (chunks.length === 0) return [];
 
       const audioBlobs = [];
-      for (const chunk of chunks) {
+      for (let idx = 0; idx < chunks.length; idx++) {
+        const chunk = chunks[idx];
+        if (typeof onProgress === 'function') {
+          onProgress(Math.round((idx / chunks.length) * 90), `🔊 កំពុងទាញសំឡេងខ្មែរ (${idx + 1}/${chunks.length})...`);
+        }
+
         const encoded = encodeURIComponent(chunk);
         const endpoints = [
           `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=km&q=${encoded}`,
@@ -1691,48 +2185,56 @@
       return audioBlobs;
     }
 
-    async function resolveKhmerSpeechBlobs(text) {
-      const selectedModel = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-2.5-flash-preview-tts';
+    async function resolveKhmerSpeechBlobs(text, onProgress = null) {
+      const selectedModel = document.getElementById('aiVoiceModelSelect')?.value || 'gemini-3.8-flash-tts';
       const parsedSrtCues = parseSrtContent(text);
 
-      // If input contains SRT timestamps (00:00:00,000 --> 00:00:03,000), synthesize each cue at its exact timestamp
+      if (typeof onProgress === 'function') {
+        onProgress(5, '🔍 កំពុងវិភាគតួអង្គ និងអារម្មណ៍...');
+      }
+
+      // If input contains SRT timestamps, synthesize each cue with its detected character & emotion at its exact timestamp
       if (parsedSrtCues.length > 0) {
-        const fetchCueAudio = async (cueText) => {
+        const fetchCueAudio = async (cueText, profile) => {
           if (selectedModel === 'ttsforfree.com') {
-            const b1 = await fetchTtsForFreeSpeechBlobs(cueText);
+            const b1 = await fetchTtsForFreeSpeechBlobs(cueText, profile, null);
             if (b1 && b1.length > 0) return b1;
           } else {
-            const b2 = await fetchGeminiKhmerSpeechBlobs(cueText);
+            const b2 = await fetchGeminiKhmerSpeechBlobs(cueText, profile, null);
             if (b2 && b2.length > 0) return b2;
           }
-          return await fetchDirectKhmerSpeechBlobs(cueText);
+          return await fetchDirectKhmerSpeechBlobs(cueText, null);
         };
 
-        const timedWav = await buildTimedSrtWavBlob(parsedSrtCues, fetchCueAudio);
+        const timedWav = await buildTimedSrtWavBlob(parsedSrtCues, fetchCueAudio, onProgress);
         if (timedWav) {
-          const label = selectedModel === 'ttsforfree.com' ? 'TTSForFree.com (SRT តាមនាទី)' : 'Gemini 2.5 TTS (SRT តាមនាទី)';
+          const label = selectedModel === 'ttsforfree.com' ? 'TTSForFree.com (តួអង្គស្វ័យប្រវត្តិ)' : `${selectedModel} (តួអង្គស្វ័យប្រវត្តិ)`;
           return { blobs: [timedWav], source: label };
         }
 
-        // Fallback to plain joined text if decoding failed
         text = parsedSrtCues.map((c) => c.text).join(' ');
       }
 
+      const singleProfile = analyzeCharacterAndEmotion(text, 'female');
+
       if (selectedModel === 'ttsforfree.com') {
-        const ttsFreeBlobs = await fetchTtsForFreeSpeechBlobs(text);
+        const ttsFreeBlobs = await fetchTtsForFreeSpeechBlobs(singleProfile.cleanText, singleProfile, onProgress);
         if (ttsFreeBlobs && ttsFreeBlobs.length > 0) {
-          return { blobs: ttsFreeBlobs, source: 'TTSForFree.com' };
+          if (typeof onProgress === 'function') onProgress(100, '✅ រួចរាល់ 100%!');
+          return { blobs: ttsFreeBlobs, source: `TTSForFree.com (${singleProfile.badgeLabel})` };
         }
       } else {
-        const geminiBlobs = await fetchGeminiKhmerSpeechBlobs(text);
+        const geminiBlobs = await fetchGeminiKhmerSpeechBlobs(singleProfile.cleanText, singleProfile, onProgress);
         if (geminiBlobs && geminiBlobs.length > 0) {
-          return { blobs: geminiBlobs, source: 'Gemini 2.5 TTS' };
+          if (typeof onProgress === 'function') onProgress(100, '✅ រួចរាល់ 100%!');
+          return { blobs: geminiBlobs, source: `${selectedModel} (${singleProfile.badgeLabel})` };
         }
       }
 
-      const directBlobs = await fetchDirectKhmerSpeechBlobs(text);
+      const directBlobs = await fetchDirectKhmerSpeechBlobs(singleProfile.cleanText, onProgress);
       if (directBlobs && directBlobs.length > 0) {
-        return { blobs: directBlobs, source: 'Khmer TTS' };
+        if (typeof onProgress === 'function') onProgress(100, '✅ រួចរាល់ 100%!');
+        return { blobs: directBlobs, source: `Khmer TTS (${singleProfile.badgeLabel})` };
       }
 
       return null;
@@ -1822,14 +2324,18 @@
       const btn = document.getElementById('btnPreviewAiVoice');
       const text = getAiVoiceTargetText();
       stopActivePreviewAudio();
+      updateAiVoiceProgress(2, '⏳ កំពុងរៀបចំស្តាប់សំឡេង...');
 
       if (btn) {
         btn.disabled = true;
-        btn.textContent = '⏳ កំពុងស្តាប់...';
+        btn.textContent = '⏳ 0%';
       }
 
       try {
-        const resolved = await resolveKhmerSpeechBlobs(text);
+        const resolved = await resolveKhmerSpeechBlobs(text, (pct, msg) => {
+          updateAiVoiceProgress(pct, msg);
+          if (btn) btn.textContent = `⏳ ${pct}%`;
+        });
         if (resolved && resolved.blobs && resolved.blobs.length > 0) {
           showToast(`កំពុងចាក់ស្តាប់សំឡេងខ្មែរ (${resolved.source})...`, '🔊', 'success');
           await playAudioBlobsSequentially(resolved.blobs);
@@ -1838,6 +2344,7 @@
 
         const spoke = speakWithBrowserSpeech(text);
         if (spoke) {
+          updateAiVoiceProgress(100, '🔊 កំពុងនិយាយតាម Browser...');
           showToast('កំពុងចាក់ស្តាប់សំឡេងតាម Browser...', '🔊', 'info');
           return;
         }
@@ -1849,6 +2356,7 @@
           showToast('មានបញ្ហាក្នុងការចាក់សំឡេងខ្មែរ!', '❌', 'error');
         }
       } finally {
+        hideAiVoiceProgress(1200);
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = '<span>🔊</span><span>ចាក់ស្តាប់សាក</span>';
@@ -1859,30 +2367,36 @@
     async function handleGenerateAiVoiceBackground() {
       const btn = document.getElementById('btnGenerateAiVoiceBg');
       const text = getAiVoiceTargetText();
+      updateAiVoiceProgress(2, '⏳ កំពុងបែងចែកតួអង្គ និងបង្កើតសំឡេង...');
       if (btn) {
         btn.disabled = true;
-        btn.textContent = '⏳ កំពុងបង្កើត...';
+        btn.textContent = '⏳ 0%';
       }
 
       try {
-        const resolved = await resolveKhmerSpeechBlobs(text);
+        const resolved = await resolveKhmerSpeechBlobs(text, (pct, msg) => {
+          updateAiVoiceProgress(pct, msg);
+          if (btn) btn.textContent = `⏳ ${pct}%`;
+        });
         if (resolved && resolved.blobs && resolved.blobs.length > 0) {
           const isWav = resolved.blobs[0].type === 'audio/wav';
           const combinedBlob = new Blob(resolved.blobs, { type: isWav ? 'audio/wav' : 'audio/mpeg' });
           const ext = isWav ? 'wav' : 'mp3';
           const url = URL.createObjectURL(combinedBlob);
-          attachBackgroundAudioUrl(url, `Khmer_AI_Voice.${ext}`);
-          showToast(`បានបង្កើតសំឡេងខ្មែរដាក់ Background (${resolved.source}) រួចរាល់!`, '🎙️', 'success');
+          attachBackgroundAudioUrl(url, `Khmer_MultiVoice.${ext}`, true);
+          showToast(`បានបង្កើតសំឡេងតួអង្គ (${resolved.source}) ល្បឿនធម្មតា និងបន្ថយវីដេអូស្មើសំឡេង!`, '🎙️', 'success');
           return;
         }
 
         const spoke = speakWithBrowserSpeech(text);
         if (spoke) {
+          updateAiVoiceProgress(100, '🎙️ កំពុងបញ្ចេញសំឡេង...');
           showToast('កំពុងបញ្ចេញសំឡេងតាម Browser! (គ្មានឯកសារ MP3 ដាក់ Background)', '🎙️', 'info');
         } else {
           showToast('សូមចុច «ដាក់សំឡេង Background» ដើម្បីជ្រើសឯកសារសំឡេង!', '⚠️', 'warn');
         }
       } finally {
+        hideAiVoiceProgress(1500);
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = '<span>🎙️</span><span>បង្កើតដាក់ Background</span>';
@@ -2199,6 +2713,77 @@
       document.getElementById('btnCancelExport')?.addEventListener('click', () => {
         state.exportCancelled = true;
       });
+
+      // Master API Hub Events
+      document.getElementById('btnOpenMasterApiModal')?.addEventListener('click', openMasterApiModal);
+      document.getElementById('btnCloseMasterApiModal')?.addEventListener('click', closeMasterApiModal);
+      document.getElementById('btnSaveMasterApiDone')?.addEventListener('click', () => {
+        renderMasterApiPoolUI();
+        closeMasterApiModal();
+        showToast('បានរក្សាទុកការកំណត់ API របស់ App មេ!', '🔑', 'success');
+      });
+      document.getElementById('masterApiEnabledCheckbox')?.addEventListener('change', (e) => {
+        state.masterApi.enabled = e.target.checked;
+        renderMasterApiPoolUI();
+      });
+      document.getElementById('btnRegenerateShareCode')?.addEventListener('click', () => {
+        const randSuffix = Math.floor(1000 + Math.random() * 9000);
+        state.masterApi.shareCode = `MASTER-KM-${randSuffix}`;
+        renderMasterApiPoolUI();
+        showToast(`បានបង្កើតកូដថ្មី: ${state.masterApi.shareCode}`, '🔑', 'info');
+      });
+      document.getElementById('btnAddMasterApiKey')?.addEventListener('click', () => {
+        const labelInput = document.getElementById('masterKeyLabelInput');
+        const keyInput = document.getElementById('masterKeyValueInput');
+        const rawKey = keyInput?.value || '';
+        if (!rawKey.trim()) {
+          showToast('សូមបញ្ចូល API Key ជាមុនសិន!', '⚠️', 'warn');
+          return;
+        }
+        const added = addMasterApiKeyEntry(rawKey, labelInput?.value || '');
+        if (added) {
+          if (labelInput) labelInput.value = '';
+          if (keyInput) keyInput.value = '';
+          renderMasterApiPoolUI();
+          showToast('បានបន្ថែម API Key ចូល App មេ!', '✅', 'success');
+        } else {
+          showToast('API Key នេះមានរួចហើយ!', '⚠️', 'warn');
+        }
+      });
+      document.getElementById('btnApplyBulkMasterKeys')?.addEventListener('click', () => {
+        const bulkEl = document.getElementById('masterBulkKeysTextarea');
+        const lines = String(bulkEl?.value || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length === 0) {
+          showToast('សូមដាក់ API Key ក្នុងប្រអប់ជាមុនសិន!', '⚠️', 'warn');
+          return;
+        }
+        let addedCount = 0;
+        lines.forEach((k) => {
+          if (addMasterApiKeyEntry(k)) addedCount += 1;
+        });
+        if (bulkEl) bulkEl.value = '';
+        renderMasterApiPoolUI();
+        showToast(`បានបញ្ចូល ${addedCount} Key ថ្មីចូល App មេ!`, '✅', 'success');
+      });
+      document.getElementById('btnCopyMasterPresetJson')?.addEventListener('click', () => {
+        const exportPayload = {
+          shareCode: state.masterApi.shareCode,
+          enabled: state.masterApi.enabled,
+          keys: state.masterApi.keys.map((k) => ({
+            label: k.label,
+            key: k.key,
+            enabled: k.enabled
+          }))
+        };
+        copyTextToClipboardFallback(JSON.stringify(exportPayload, null, 2));
+        showToast('បានចម្លងកូដចែករំលែក API របស់ App មេ!', '📋', 'success');
+      });
+      document.getElementById('btnClearAllMasterKeys')?.addEventListener('click', () => {
+        state.masterApi.keys = [];
+        state.masterApi.roundRobinIndex = 0;
+        renderMasterApiPoolUI();
+        showToast('បានសម្អាត API Key ទាំងអស់!', '🗑️', 'info');
+      });
     }
 
     let lastTickMs = performance.now();
@@ -2236,6 +2821,7 @@
       initEvents();
       initCanvasDrag();
       setAspectRatio('9:16');
+      renderMasterApiPoolUI();
       syncDurationBounds();
       renderFrame(false);
       requestAnimationFrame(animationLoop);
